@@ -32,3 +32,6 @@ CLAUDE.md
 output/
 data/registry/
 initial-plan.md
+
+# Local privacy denylist
+.private-denylist
