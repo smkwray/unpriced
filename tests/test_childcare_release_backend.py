@@ -11,8 +11,8 @@ from unpriced.childcare.release_backend import (
     build_childcare_release_manifest,
     build_childcare_release_manual_requirements,
     build_childcare_release_methods_summary,
-    build_childcare_release_segmented_comparison,
     build_childcare_release_schema_inventory,
+    build_childcare_release_segmented_comparison,
     build_childcare_release_source_readiness,
     build_childcare_release_support_tables,
 )

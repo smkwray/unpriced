@@ -9,7 +9,6 @@ from unpriced.config import ProjectPaths
 from unpriced.errors import SourceAccessError
 from unpriced.storage import read_parquet, write_parquet
 
-
 CBSA_DELINEATION_URL = (
     "https://www2.census.gov/programs-surveys/metro-micro/geographies/reference-files/"
     "2023/delineation-files/list1_2023.xlsx"

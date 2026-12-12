@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -75,7 +75,7 @@ def build_record(
         license=license_name,
         retrieval_method=retrieval_method,
         checksum=sha256_file(raw_path),
-        last_fetched=datetime.now(timezone.utc).isoformat(),
+        last_fetched=datetime.now(UTC).isoformat(),
         citation=citation,
         raw_path=str(raw_path),
         normalized_path=str(normalized_path),

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from itertools import product
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -24,7 +25,7 @@ def load_segment_config(path: str | Path) -> dict[str, Any]:
     with config_path.open("r", encoding="utf-8") as handle:
         loaded = yaml.safe_load(handle) or {}
     if not isinstance(loaded, dict):
-        raise ValueError(f"segment config must parse to a mapping: {config_path}")
+        raise TypeError(f"segment config must parse to a mapping: {config_path}")
     segments = loaded.get("segments")
     if isinstance(segments, list) and segments:
         return loaded
@@ -55,7 +56,7 @@ def _normalize_segment_entry(entry: Mapping[str, Any], index: int) -> list[dict[
     if match is None:
         match = {}
     if not isinstance(match, Mapping):
-        raise ValueError(f"segment `{segment_id}` has a non-mapping `match` block")
+        raise TypeError(f"segment `{segment_id}` has a non-mapping `match` block")
 
     dimension_values: dict[str, list[str]] = {}
     for dimension in SEGMENT_DIMENSIONS:
@@ -104,7 +105,7 @@ def _expand_dimension_segments(segment_config: Mapping[str, Any]) -> list[dict[s
             normalized_values["channel"],
         )
     ):
-        segment_id = "_".join([child_age, provider_type, channel]).replace("-", "_")
+        segment_id = f"{child_age}_{provider_type}_{channel}".replace("-", "_")
         rows.append(
             {
                 "segment_id": segment_id,
@@ -124,7 +125,7 @@ def _resolve_segment_entries(config: Mapping[str, Any]) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []
         for index, raw_entry in enumerate(segments):
             if not isinstance(raw_entry, Mapping):
-                raise ValueError(f"segment index {index} is not a mapping")
+                raise TypeError(f"segment index {index} is not a mapping")
             rows.extend(_normalize_segment_entry(raw_entry, index))
         return rows
     if isinstance(segments, Mapping):
@@ -267,7 +268,7 @@ def build_ndcp_segment_price_panel(
                         .clip(lower=0.0)
                         .sum()
                     ),
-                    "segment_observation_count": int(len(group)),
+                    "segment_observation_count": len(group),
                     "segment_ndcp_imputed_share": _weighted_average(
                         group["_segment_imputed_flag"], group["_segment_weight"]
                     ),
@@ -319,7 +320,7 @@ def aggregate_segment_panel_to_pooled(
                     ),
                     "pooled_segment_count": int(group["segment_id"].nunique())
                     if "segment_id" in group.columns
-                    else int(len(group)),
+                    else len(group),
                     "pooled_ndcp_imputed_share": _weighted_average(
                         group.get("segment_ndcp_imputed_share", pd.Series(dtype=float)),
                         group["segment_weight_sum"],

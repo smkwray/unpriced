@@ -22,7 +22,7 @@ def test_fetch_nes_rows_uses_year_specific_naics_field(monkeypatch):
         def json(self):
             return self._rows or []
 
-    def _mock_get(url, params, timeout):  # noqa: ANN001
+    def _mock_get(url, params, timeout):
         seen_params.append(dict(params))
         rows = [
             ["STATE", "COUNTY", params.get("NAICS2017", params.get("NAICS2022", "")), "NESTAB", "NRCPTOT", "state", "county"],

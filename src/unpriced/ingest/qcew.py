@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import duckdb
 import pandas as pd
 import requests
 
@@ -79,7 +80,7 @@ def existing_years(paths: ProjectPaths) -> set[int]:
     try:
         frame = read_parquet(normalized_path)
         return set(frame["year"].dropna().astype(int).tolist())
-    except Exception:
+    except (duckdb.Error, KeyError, TypeError, ValueError, OverflowError):
         return set()
 
 
@@ -106,7 +107,7 @@ def ingest_year_range(
             raw_path = paths.raw / SPEC.name / f"qcew_{yr}.csv"
             raw_path.parent.mkdir(parents=True, exist_ok=True)
             raw.to_csv(raw_path, index=False)
-        except Exception as exc:
+        except (OSError, KeyError, ValueError) as exc:
             LOGGER.warning("QCEW year %s unavailable: %s", yr, exc)
     if not frames:
         return IngestResult(SPEC.name, normalized_path, normalized_path, False, skipped=True, detail="no years fetched")

@@ -5,8 +5,8 @@ import pandas as pd
 from unpriced.ingest.noaa import (
     _parse_damage,
     normalize_storm_events,
-    ingest as ingest_noaa,
 )
+from unpriced.ingest.noaa import ingest as ingest_noaa
 from unpriced.storage import read_parquet
 
 EXPECTED_COLUMNS = {

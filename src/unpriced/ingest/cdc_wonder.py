@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import csv
 import io
-from html.parser import HTMLParser
 import re
+from html.parser import HTMLParser
 from urllib.parse import urljoin
 
 import pandas as pd

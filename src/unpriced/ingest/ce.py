@@ -76,7 +76,7 @@ def _summarize(frame: pd.DataFrame, subgroup: str, mask: pd.Series) -> pd.DataFr
             {
                 "year": int(year),
                 "subgroup": subgroup,
-                "records": int(len(group)),
+                "records": len(group),
                 "weight_sum": float(weights.sum()),
                 "childcare_spender_rate": _weighted_mean(payer.astype(float), weights),
                 "avg_childcare_spend_pq_all": _weighted_mean(spend, weights),

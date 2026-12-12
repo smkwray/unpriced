@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from unpriced.models.common import design_matrix, rmse, r2_score, weighted_least_squares
+from unpriced.models.common import design_matrix, r2_score, rmse, weighted_least_squares
 from unpriced.storage import write_json, write_parquet
 
 DEFAULT_FEATURES = [
@@ -51,7 +51,7 @@ def fit_price_surface(
 
     summary = {
         "holdout_year": holdout_year,
-        "n_obs": int(len(dataset)),
+        "n_obs": len(dataset),
         "rmse_train": rmse(y_train, train_pred),
         "rmse_test": rmse(test[target].to_numpy(dtype=float), test_pred),
         "r2_train": r2_score(y_train, train_pred),

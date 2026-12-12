@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 
+import duckdb
 import pandas as pd
 import requests
 
@@ -42,7 +43,7 @@ def _has_required_schema(path) -> bool:
         return False
     try:
         columns = set(read_parquet(path).columns)
-    except Exception:
+    except duckdb.Error:
         return False
     return REQUIRED_COLUMNS.issubset(columns)
 
@@ -172,7 +173,7 @@ def existing_years(paths: ProjectPaths) -> set[int]:
     try:
         frame = read_parquet(normalized_path)
         return set(frame["year"].dropna().astype(int).tolist())
-    except Exception:
+    except (duckdb.Error, KeyError, TypeError, ValueError, OverflowError):
         return set()
 
 

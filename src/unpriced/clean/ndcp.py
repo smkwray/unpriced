@@ -24,7 +24,7 @@ def build_county_year_panel(paths: ProjectPaths) -> pd.DataFrame:
                 {
                     "annual_price": float(np.average(g["annual_price"], weights=g["sample_weight"])),
                     "imputed_share": float(np.average(g["imputed_flag"], weights=g["sample_weight"])),
-                    "price_rows": int(len(g)),
+                    "price_rows": len(g),
                 }
             )
         )

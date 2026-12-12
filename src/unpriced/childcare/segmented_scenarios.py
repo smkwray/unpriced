@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -367,7 +368,7 @@ def build_segmented_scenario_diagnostics(
             ).all()
         )
     diagnostics = {
-        "scenario_rows": int(len(channel_scenarios)),
+        "scenario_rows": len(channel_scenarios),
         "scenario_states": int(channel_scenarios["state_fips"].astype(str).nunique()),
         "scenario_year_min": int(pd.to_numeric(channel_scenarios["year"], errors="coerce").min()),
         "scenario_year_max": int(pd.to_numeric(channel_scenarios["year"], errors="coerce").max()),

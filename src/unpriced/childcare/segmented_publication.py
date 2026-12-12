@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -196,7 +197,7 @@ def build_segmented_publication_support_quality_summary(publication_fallback_tab
         )
 
     working = publication_fallback_table.copy()
-    total_state_years = max(int(len(working)), 1)
+    total_state_years = max(len(working), 1)
     for column in ("has_support_row", "any_segment_allocation_fallback", "any_private_allocation_fallback", "promoted_control_observed"):
         working[column] = working[column].fillna(False).astype(bool)
     working["proxy_ccdf_row_count"] = pd.to_numeric(working["proxy_ccdf_row_count"], errors="coerce").fillna(0).astype(int)
@@ -442,7 +443,7 @@ def build_segmented_publication_parser_focus_areas(
                 "focus_area": spec["focus_area"],
                 "priority_tier": spec["priority_tier"],
                 "current_signal_present": bool(matched),
-                "matched_column_count": int(len(matched)),
+                "matched_column_count": len(matched),
                 "matched_column_examples": "; ".join(matched[:6]),
                 "recommended_keywords": spec["recommended_keywords"],
                 "reason": spec["reason"],
@@ -690,7 +691,7 @@ def build_segmented_publication_parser_action_plan(
                 "focus_area": focus_area,
                 "priority_tier": str(focus_row["priority_tier"]),
                 "current_signal_present": signal_present,
-                "candidate_target_count": int(len(candidates)),
+                "candidate_target_count": len(candidates),
                 "candidate_target_files": "; ".join(target_files),
                 "candidate_target_sheets": "; ".join(target_sheets),
                 "top_priority_states": top_priority_states,
@@ -726,7 +727,7 @@ def build_segmented_publication_parser_action_plan_summary(parser_action_plan: p
         else {}
     )
     return {
-        "row_count": int(len(parser_action_plan)),
+        "row_count": len(parser_action_plan),
         "priority_tier_counts": {str(key): int(value) for key, value in priority_counts.items()},
         "inventory_scope_counts": {str(key): int(value) for key, value in inventory_scope_counts.items()},
         "rows": parser_action_plan.to_dict(orient="records"),

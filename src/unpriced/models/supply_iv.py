@@ -153,7 +153,7 @@ def _clustered_scalar_regression(y: pd.Series, x: pd.Series, cluster: pd.Series)
     x = x.loc[valid]
     y = y.loc[valid]
     cluster = cluster.loc[valid].astype(str)
-    n_obs = int(len(x))
+    n_obs = len(x)
     n_clusters = int(cluster.nunique())
     xx = float(np.dot(x, x))
     if n_obs < 3 or xx <= 0:
@@ -164,7 +164,7 @@ def _clustered_scalar_regression(y: pd.Series, x: pd.Series, cluster: pd.Series)
     sse = float(np.dot(residual, residual))
     within_r2 = float(1.0 - sse / sst) if sst > 0 else float("nan")
     meat = 0.0
-    for _, idx in cluster.groupby(cluster).groups.items():
+    for idx in cluster.groupby(cluster).groups.values():
         xu = float(np.dot(x.loc[idx], residual.loc[idx]))
         meat += xu * xu
     se = math.sqrt(meat / (xx * xx)) if meat >= 0 else float("nan")
@@ -246,7 +246,7 @@ def fit_supply_iv_exposure_design(county: pd.DataFrame, shocks: pd.DataFrame) ->
         "design": "county_fe_state_year_fe_exposure_shock",
         "pilot_scope": pilot_scope,
         "shock_variable": "center_exposure_share_pre * center_labor_intensity_shock",
-        "n_obs": int(len(panel)),
+        "n_obs": len(panel),
         "n_counties": int(panel["county_fips"].nunique()),
         "n_states": int(panel["state_fips"].nunique()),
         "year_min": int(pd.to_numeric(panel["year"], errors="coerce").min()),

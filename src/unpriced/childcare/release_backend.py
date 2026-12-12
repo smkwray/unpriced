@@ -8,7 +8,6 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-
 RELEASE_NAME = "childcare_backend"
 RELEASE_SCOPE = "backend_only"
 DEFAULT_COLUMNS = {
@@ -173,7 +172,7 @@ def _series_or_default(frame: pd.DataFrame | None, column: str, default: object)
 
 
 def _row_count(frame: pd.DataFrame | None) -> int:
-    return int(len(frame)) if isinstance(frame, pd.DataFrame) else 0
+    return len(frame) if isinstance(frame, pd.DataFrame) else 0
 
 
 def _resolve_source_path(path: object, repo_root: Path | None) -> Path:
@@ -472,7 +471,7 @@ def _policy_coverage_summary_from_frames(
     if ccdf_policy_promoted_controls_state_year is not None and not ccdf_policy_promoted_controls_state_year.empty:
         promoted = ccdf_policy_promoted_controls_state_year.copy()
         promoted_columns = [column for column in promoted.columns if column.startswith("ccdf_control_")]
-        promoted_count = int(len(promoted))
+        promoted_count = len(promoted)
         pieces.append(
             pd.DataFrame(
                 [
@@ -885,7 +884,7 @@ def build_childcare_release_ccdf_proxy_gap_tables(
     summary = pd.DataFrame(
         [
             {
-                "proxy_support_rows": int(len(proxy_rows)),
+                "proxy_support_rows": len(proxy_rows),
                 "proxy_close_gap_rows": int(proxy_rows["proxy_reliability_tier"].eq("close_gap").sum()),
                 "proxy_moderate_gap_rows": int(proxy_rows["proxy_reliability_tier"].eq("moderate_gap").sum()),
                 "proxy_large_gap_rows": int(
@@ -1375,8 +1374,8 @@ def build_childcare_release_manifest(artifacts: Mapping[str, object]) -> pd.Data
                     "artifact_group": _artifact_group(artifact_name),
                     "artifact_kind": "dataframe",
                     "artifact_role": role,
-                    "row_count": int(len(data)),
-                    "column_count": int(len(data.columns)),
+                    "row_count": len(data),
+                    "column_count": len(data.columns),
                     "key_count": 0,
                     "text_length": 0,
                     "is_empty": bool(data.empty),
@@ -1392,7 +1391,7 @@ def build_childcare_release_manifest(artifacts: Mapping[str, object]) -> pd.Data
                     "artifact_role": role,
                     "row_count": 0,
                     "column_count": 0,
-                    "key_count": int(len(data)),
+                    "key_count": len(data),
                     "text_length": 0,
                     "is_empty": bool(len(data) == 0),
                     "description": description,
@@ -1409,7 +1408,7 @@ def build_childcare_release_manifest(artifacts: Mapping[str, object]) -> pd.Data
                     "row_count": 0,
                     "column_count": 0,
                     "key_count": 0,
-                    "text_length": int(len(text)),
+                    "text_length": len(text),
                     "is_empty": bool(len(text) == 0),
                     "description": description,
                 }
@@ -1465,8 +1464,8 @@ def build_childcare_release_schema_inventory(artifacts: Mapping[str, object]) ->
                     "artifact_group": artifact_group,
                     "artifact_kind": "dataframe",
                     "artifact_role": role,
-                    "row_count": int(len(data)),
-                    "column_count": int(len(data.columns)),
+                    "row_count": len(data),
+                    "column_count": len(data.columns),
                     "description": description,
                 }
             )
@@ -1490,7 +1489,7 @@ def build_childcare_release_schema_inventory(artifacts: Mapping[str, object]) ->
                     "artifact_kind": "mapping",
                     "artifact_role": role,
                     "row_count": 0,
-                    "column_count": int(len(data)),
+                    "column_count": len(data),
                     "description": description,
                 }
             )
@@ -1501,7 +1500,7 @@ def build_childcare_release_schema_inventory(artifacts: Mapping[str, object]) ->
                     "artifact_group": artifact_group,
                     "artifact_kind": "text",
                     "artifact_role": role,
-                    "row_count": int(len(data.splitlines())),
+                    "row_count": len(data.splitlines()),
                     "column_count": 0,
                     "description": description,
                 }
@@ -1624,13 +1623,13 @@ def _column_semantic_type(column_name: str, dtype: str) -> str:
         return "geography_key"
     if name in {"year"}:
         return "time_key"
-    if name.endswith("_status") or name.endswith("_flag") or "status" in name:
+    if name.endswith("_flag") or "status" in name:
         return "support_status"
     if name.endswith("_path"):
         return "path"
     if name.endswith("_json"):
         return "json_payload"
-    if name.endswith("_markdown") or name.endswith("_md"):
+    if name.endswith(("_markdown", "_md")):
         return "markdown_text"
     if "share" in name or "rate" in name or "pct" in name or "percent" in name:
         return "share"
@@ -1644,7 +1643,7 @@ def _column_semantic_type(column_name: str, dtype: str) -> str:
         return "command"
     if "key" in name:
         return "key"
-    if "bool" in dtype or name.startswith("is_") or name.startswith("any_") or name.endswith("_safe"):
+    if "bool" in dtype or name.startswith(("is_", "any_")) or name.endswith("_safe"):
         return "boolean"
     if "int" in dtype or "float" in dtype:
         return "numeric"

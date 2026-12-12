@@ -9,16 +9,14 @@ from unpriced.storage import read_parquet, write_parquet
 
 
 def _build_wonder_tsv() -> str:
-    return "\n".join(
-        [
-            '"Notes"\t"State"\t"State Code"\t"Year"\t"Year Code"\tBirths',
-            '\t"Alabama"\t"01"\t"2022"\t"2022"\t58149',
-            '"Suppressed for confidentiality"\t"Alaska"\t"02"\t"2022"\t"2022"\tSuppressed',
-            '"---"',
-            '"Dataset: Natality, 2007-2024"',
-            '"Help: See https://wonder.cdc.gov/wonder/help/natality.html for more information."',
-            '"http://wonder.cdc.gov/natality-current.html on Mar 10, 2026 1:51:52 PM"',
-        ]
+    return (
+        '"Notes"\t"State"\t"State Code"\t"Year"\t"Year Code"\tBirths\n'
+        '\t"Alabama"\t"01"\t"2022"\t"2022"\t58149\n'
+        '"Suppressed for confidentiality"\t"Alaska"\t"02"\t"2022"\t"2022"\tSuppressed\n'
+        '"---"\n'
+        '"Dataset: Natality, 2007-2024"\n'
+        '"Help: See https://wonder.cdc.gov/wonder/help/natality.html for more information."\n'
+        '"http://wonder.cdc.gov/natality-current.html on Mar 10, 2026 1:51:52 PM"'
     )
 
 
@@ -71,7 +69,7 @@ def test_cdc_wonder_real_ingest_uses_local_fallback_tsv(project_paths, monkeypat
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     raw_path.write_text(_build_wonder_tsv(), encoding="utf-8")
 
-    def _raise_download(year: int | None = None):  # noqa: ANN001
+    def _raise_download(year: int | None = None):
         raise SourceAccessError("network blocked")
 
     monkeypatch.setattr(cdc_wonder, "_download_wonder_tsv", _raise_download)

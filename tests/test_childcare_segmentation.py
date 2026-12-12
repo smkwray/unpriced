@@ -70,20 +70,16 @@ def _sample_ndcp_frame() -> pd.DataFrame:
 def test_load_segment_config_and_build_definitions(tmp_path):
     config_path = tmp_path / "segments.yaml"
     config_path.write_text(
-        "\n".join(
-            [
-                "segments:",
-                "  - segment_id: infant_center_private",
-                "    child_age: infant",
-                "    provider_type: center",
-                "    channel: private",
-                "  - segment_id: private_mix",
-                "    match:",
-                "      child_age: [infant, toddler]",
-                "      provider_type: [center, home]",
-                "      channel: private",
-            ]
-        ),
+        "segments:\n"
+        "  - segment_id: infant_center_private\n"
+        "    child_age: infant\n"
+        "    provider_type: center\n"
+        "    channel: private\n"
+        "  - segment_id: private_mix\n"
+        "    match:\n"
+        "      child_age: [infant, toddler]\n"
+        "      provider_type: [center, home]\n"
+        "      channel: private",
         encoding="utf-8",
     )
 
@@ -107,15 +103,11 @@ def test_load_segment_config_and_build_definitions(tmp_path):
 def test_build_segment_definitions_from_dimension_style_config(tmp_path):
     config_path = tmp_path / "segmented_solver.yaml"
     config_path.write_text(
-        "\n".join(
-            [
-                "segments:",
-                "  dimensions: [child_age, provider_type, channel]",
-                "  child_age: [infant, toddler]",
-                "  provider_type: [center, home]",
-                "  channel: [private, public]",
-            ]
-        ),
+        "segments:\n"
+        "  dimensions: [child_age, provider_type, channel]\n"
+        "  child_age: [infant, toddler]\n"
+        "  provider_type: [center, home]\n"
+        "  channel: [private, public]",
         encoding="utf-8",
     )
 
@@ -260,29 +252,25 @@ def test_build_childcare_segments_writes_outputs(project_paths):
     config_dir.mkdir(parents=True, exist_ok=True)
     config_path = config_dir / "segmented_solver.yaml"
     config_path.write_text(
-        "\n".join(
-            [
-                "name: segmented_solver",
-                "mode: segmented_baseline",
-                "segments:",
-                "  - segment_id: infant_center_private",
-                "    segment_label: infant / center / private",
-                "    child_age: infant",
-                "    provider_type: center",
-                "    channel: private",
-                "  - segment_id: toddler_home_private",
-                "    segment_label: toddler / home / private",
-                "    child_age: toddler",
-                "    provider_type: home",
-                "    channel: private",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/segmented_solver",
-                "  files:",
-                "    segment_definitions: segment_definitions.parquet",
-                "    segment_price_panel: ndcp_segment_prices.parquet",
-                "    segment_mappings: segmented_to_pooled_mapping.parquet",
-            ]
-        ),
+        "name: segmented_solver\n"
+        "mode: segmented_baseline\n"
+        "segments:\n"
+        "  - segment_id: infant_center_private\n"
+        "    segment_label: infant / center / private\n"
+        "    child_age: infant\n"
+        "    provider_type: center\n"
+        "    channel: private\n"
+        "  - segment_id: toddler_home_private\n"
+        "    segment_label: toddler / home / private\n"
+        "    child_age: toddler\n"
+        "    provider_type: home\n"
+        "    channel: private\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/segmented_solver\n"
+        "  files:\n"
+        "    segment_definitions: segment_definitions.parquet\n"
+        "    segment_price_panel: ndcp_segment_prices.parquet\n"
+        "    segment_mappings: segmented_to_pooled_mapping.parquet",
         encoding="utf-8",
     )
 

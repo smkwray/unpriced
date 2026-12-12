@@ -48,7 +48,7 @@ def summarize_supply_elasticity(frame: pd.DataFrame) -> dict[str, float | int | 
             "supply_elasticity": DEFAULT_SUPPLY_ELASTICITY,
             "estimation_method": "fallback_default",
             "fallback_used": True,
-            "n_obs": int(len(dataset)),
+            "n_obs": len(dataset),
             "pooled_loglog_slope": float("nan"),
             "year_demeaned_loglog_slope": float("nan"),
             "within_state_year_group_count": 0,
@@ -96,7 +96,7 @@ def summarize_supply_elasticity(frame: pd.DataFrame) -> dict[str, float | int | 
                 {
                     "state_fips": str(state_fips),
                     "year": int(year),
-                    "group_rows": int(len(group)),
+                    "group_rows": len(group),
                     "weight": float(
                         pd.to_numeric(
                             group["under5_population"] if "under5_population" in group.columns else pd.Series(1.0, index=group.index),
@@ -142,11 +142,11 @@ def summarize_supply_elasticity(frame: pd.DataFrame) -> dict[str, float | int | 
         "supply_elasticity": float(supply_elasticity),
         "estimation_method": estimation_method,
         "fallback_used": fallback_used,
-        "n_obs": int(len(dataset)),
+        "n_obs": len(dataset),
         "pooled_loglog_slope": pooled_slope,
         "year_demeaned_loglog_slope": year_demeaned_slope,
-        "within_state_year_group_count": int(len(groups)),
-        "within_state_year_positive_group_count": int(len(positive_groups)),
+        "within_state_year_group_count": len(groups),
+        "within_state_year_positive_group_count": len(positive_groups),
         "within_state_year_positive_group_share": float(len(positive_groups) / max(len(groups), 1)),
         "within_state_year_weighted_median_positive_slope": weighted_positive,
         "within_state_year_weighted_median_all_slope": weighted_all,
@@ -170,7 +170,7 @@ def summarize_piecewise_supply_curve(
     if dataset.empty or not {"state_fips", "year"}.issubset(dataset.columns):
         summary = {
             "piecewise_method": "state_year_piecewise_isoelastic",
-            "n_obs": int(len(dataset)),
+            "n_obs": len(dataset),
             "group_count": 0,
             "supported_below_groups": 0,
             "supported_above_groups": 0,
@@ -212,9 +212,9 @@ def summarize_piecewise_supply_curve(
                 "state_fips": str(state_fips),
                 "year": int(year),
                 "state_price_index": baseline_price,
-                "rows_total": int(len(group)),
-                "rows_below": int(len(below)),
-                "rows_above": int(len(above)),
+                "rows_total": len(group),
+                "rows_below": len(below),
+                "rows_above": len(above),
                 "weight": max(
                     float(
                         pd.to_numeric(
@@ -253,8 +253,8 @@ def summarize_piecewise_supply_curve(
     groups.loc[groups["fallback_above"], "eta_above"] = pooled_eta_above
     summary = {
         "piecewise_method": "state_year_piecewise_isoelastic",
-        "n_obs": int(len(dataset)),
-        "group_count": int(len(groups)),
+        "n_obs": len(dataset),
+        "group_count": len(groups),
         "supported_below_groups": int(groups["fallback_below"].eq(False).sum()),
         "supported_above_groups": int(groups["fallback_above"].eq(False).sum()),
         "supported_both_sides_groups": int((groups["fallback_below"].eq(False) & groups["fallback_above"].eq(False)).sum()),

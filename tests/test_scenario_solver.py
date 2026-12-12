@@ -130,7 +130,7 @@ def test_bootstrap_childcare_intervals_records_solver_failures(monkeypatch):
     monkeypatch.setattr("unpriced.models.scenario_solver.calibrate_supply_elasticity", lambda *_, **__: 0.5)
     monkeypatch.setattr("unpriced.models.scenario_solver.solve_price", lambda *_, **__: (_ for _ in ()).throw(RuntimeError("unbracketed")))
 
-    enriched, meta = bootstrap_childcare_intervals(
+    _enriched, meta = bootstrap_childcare_intervals(
         state_frame=_make_state_frame(),
         county_frame=_make_county_frame(),
         scenarios=_make_scenarios(),

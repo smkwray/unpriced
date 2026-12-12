@@ -1,20 +1,20 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import subprocess
 import sys
 import types
+from pathlib import Path
 
 import pandas as pd
 import pytest
 
-from unpriced.assumptions import childcare_model_assumptions
 from unpriced import cli
+from unpriced.assumptions import childcare_model_assumptions
 from unpriced.childcare import ccdf as childcare_ccdf
 from unpriced.errors import UnpaidWorkError
-from unpriced.ingest.provenance import write_provenance_sidecar
 from unpriced.ingest.ndcp import ingest as ingest_ndcp
+from unpriced.ingest.provenance import write_provenance_sidecar
 from unpriced.storage import read_json, read_parquet, write_json, write_parquet
 
 
@@ -55,27 +55,23 @@ def _write_registry_mode(project_paths, dataset_path: Path, sample_mode: bool, l
 def _write_licensing_iv_config(config_dir: Path) -> None:
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / "licensing_iv.yaml").write_text(
-        "\n".join(
-            [
-                "name: licensing_iv",
-                "mode: supply_identification",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/licensing_iv",
-                "  files:",
-                "    harmonized_rules: licensing_rules_harmonized.parquet",
-                "    rule_audit: licensing_rules_raw_audit.parquet",
-                "    stringency_index: licensing_stringency_index.parquet",
-                "    harmonization_summary: licensing_harmonization_summary.parquet",
-                "    event_study_results: licensing_event_study_results.parquet",
-                "    iv_results: licensing_iv_results.parquet",
-                "    iv_usability_summary: licensing_iv_usability_summary.parquet",
-                "    first_stage_diagnostics: licensing_first_stage_diagnostics.parquet",
-                "    treatment_timing: licensing_treatment_timing.parquet",
-                "    leave_one_state_out: licensing_leave_one_state_out.parquet",
-                "    elasticity_panel: supply_iv_elasticities.parquet",
-                "    iv_summary_json: licensing_iv_summary.json",
-            ]
-        ),
+        "name: licensing_iv\n"
+        "mode: supply_identification\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/licensing_iv\n"
+        "  files:\n"
+        "    harmonized_rules: licensing_rules_harmonized.parquet\n"
+        "    rule_audit: licensing_rules_raw_audit.parquet\n"
+        "    stringency_index: licensing_stringency_index.parquet\n"
+        "    harmonization_summary: licensing_harmonization_summary.parquet\n"
+        "    event_study_results: licensing_event_study_results.parquet\n"
+        "    iv_results: licensing_iv_results.parquet\n"
+        "    iv_usability_summary: licensing_iv_usability_summary.parquet\n"
+        "    first_stage_diagnostics: licensing_first_stage_diagnostics.parquet\n"
+        "    treatment_timing: licensing_treatment_timing.parquet\n"
+        "    leave_one_state_out: licensing_leave_one_state_out.parquet\n"
+        "    elasticity_panel: supply_iv_elasticities.parquet\n"
+        "    iv_summary_json: licensing_iv_summary.json",
         encoding="utf-8",
     )
 
@@ -83,71 +79,67 @@ def _write_licensing_iv_config(config_dir: Path) -> None:
 def _write_release_backend_config(config_dir: Path) -> None:
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / "release_backend.yaml").write_text(
-        "\n".join(
-            [
-                "name: release_backend",
-                "mode: backend_release",
-                "sources:",
-                "  required:",
-                "    - name: ccdf_admin_state_year",
-                "      path: data/interim/ccdf/ccdf_admin_state_year.parquet",
-                "      manual_download: false",
-                "      real_release_required: true",
-                "      description: required release input",
-                "    - name: segmented_state_fallback_summary",
-                "      path: data/interim/childcare/segmented_reports/segmented_state_fallback_summary.parquet",
-                "      manual_download: false",
-                "      real_release_required: true",
-                "      description: segmented diagnostics input",
-                "  optional:",
-                "    - name: ccdf_policy_raw_directory",
-                "      path: data/raw/ccdf/policies",
-                "      manual_download: true",
-                "      real_release_required: true",
-                "      description: manual policy workbook directory",
-                "    - name: licensing_rules_long",
-                "      path: data/raw/licensing/licensing_rules_long.csv",
-                "      manual_download: true",
-                "      real_release_required: true",
-                "      description: optional richer licensing rule input",
-                "outputs:",
-                "  reports_namespace: outputs/reports",
-                "  tables_namespace: outputs/tables",
-                "  files:",
-                "    headline_summary_json: childcare_backend_release_headline_summary.json",
-                "    methods_summary_json: childcare_backend_release_methods_summary.json",
-                "    methods_markdown: childcare_backend_release_methods.md",
-                "    rebuild_markdown: childcare_backend_release_rebuild.md",
-                "    manifest_json: childcare_backend_release_manifest.json",
-                "    source_readiness_json: childcare_backend_release_source_readiness.json",
-                "    manual_requirements_json: childcare_backend_release_manual_requirements.json",
-                "    manual_requirements_markdown: childcare_backend_release_manual_requirements.md",
-                "    schema_inventory_json: childcare_backend_release_schema_inventory.json",
-                "    headline_summary_csv: childcare_backend_release_headline_summary.csv",
-                "    support_quality_csv: childcare_backend_support_quality_summary.csv",
-                "    ccdf_support_mix_csv: childcare_backend_ccdf_support_mix_summary.csv",
-                "    policy_coverage_csv: childcare_backend_policy_coverage_summary.csv",
-                "    ccdf_proxy_gap_summary_csv: childcare_backend_ccdf_proxy_gap_summary.csv",
-                "    ccdf_proxy_gap_state_years_csv: childcare_backend_ccdf_proxy_gap_state_years.csv",
-                "    segmented_comparison_csv: childcare_backend_segmented_comparison.csv",
-                "    licensing_iv_results_csv: childcare_backend_licensing_iv_results.csv",
-                "    licensing_iv_usability_summary_csv: childcare_backend_licensing_iv_usability_summary.csv",
-                "    licensing_first_stage_diagnostics_csv: childcare_backend_licensing_first_stage_diagnostics.csv",
-                "    licensing_treatment_timing_csv: childcare_backend_licensing_treatment_timing.csv",
-                "    licensing_leave_one_state_out_csv: childcare_backend_licensing_leave_one_state_out.csv",
-                "    manifest_csv: childcare_backend_release_manifest.csv",
-                "    source_readiness_csv: childcare_backend_release_source_readiness.csv",
-                "    manual_requirements_csv: childcare_backend_release_manual_requirements.csv",
-                "    schema_artifact_csv: childcare_backend_release_schema_artifact_summary.csv",
-                "    schema_columns_csv: childcare_backend_release_schema_column_summary.csv",
-                "    release_contract_json: childcare_backend_release_contract.json",
-                "    release_artifact_contracts_csv: childcare_backend_release_artifact_contracts.csv",
-                "    release_column_dictionary_csv: childcare_backend_release_column_dictionary.csv",
-                "    frontend_handoff_summary_json: childcare_backend_release_frontend_handoff_summary.json",
-                "    bundle_index_json: childcare_backend_release_bundle_index.json",
-                "    bundle_index_csv: childcare_backend_release_bundle_index.csv",
-            ]
-        ),
+        "name: release_backend\n"
+        "mode: backend_release\n"
+        "sources:\n"
+        "  required:\n"
+        "    - name: ccdf_admin_state_year\n"
+        "      path: data/interim/ccdf/ccdf_admin_state_year.parquet\n"
+        "      manual_download: false\n"
+        "      real_release_required: true\n"
+        "      description: required release input\n"
+        "    - name: segmented_state_fallback_summary\n"
+        "      path: data/interim/childcare/segmented_reports/segmented_state_fallback_summary.parquet\n"
+        "      manual_download: false\n"
+        "      real_release_required: true\n"
+        "      description: segmented diagnostics input\n"
+        "  optional:\n"
+        "    - name: ccdf_policy_raw_directory\n"
+        "      path: data/raw/ccdf/policies\n"
+        "      manual_download: true\n"
+        "      real_release_required: true\n"
+        "      description: manual policy workbook directory\n"
+        "    - name: licensing_rules_long\n"
+        "      path: data/raw/licensing/licensing_rules_long.csv\n"
+        "      manual_download: true\n"
+        "      real_release_required: true\n"
+        "      description: optional richer licensing rule input\n"
+        "outputs:\n"
+        "  reports_namespace: outputs/reports\n"
+        "  tables_namespace: outputs/tables\n"
+        "  files:\n"
+        "    headline_summary_json: childcare_backend_release_headline_summary.json\n"
+        "    methods_summary_json: childcare_backend_release_methods_summary.json\n"
+        "    methods_markdown: childcare_backend_release_methods.md\n"
+        "    rebuild_markdown: childcare_backend_release_rebuild.md\n"
+        "    manifest_json: childcare_backend_release_manifest.json\n"
+        "    source_readiness_json: childcare_backend_release_source_readiness.json\n"
+        "    manual_requirements_json: childcare_backend_release_manual_requirements.json\n"
+        "    manual_requirements_markdown: childcare_backend_release_manual_requirements.md\n"
+        "    schema_inventory_json: childcare_backend_release_schema_inventory.json\n"
+        "    headline_summary_csv: childcare_backend_release_headline_summary.csv\n"
+        "    support_quality_csv: childcare_backend_support_quality_summary.csv\n"
+        "    ccdf_support_mix_csv: childcare_backend_ccdf_support_mix_summary.csv\n"
+        "    policy_coverage_csv: childcare_backend_policy_coverage_summary.csv\n"
+        "    ccdf_proxy_gap_summary_csv: childcare_backend_ccdf_proxy_gap_summary.csv\n"
+        "    ccdf_proxy_gap_state_years_csv: childcare_backend_ccdf_proxy_gap_state_years.csv\n"
+        "    segmented_comparison_csv: childcare_backend_segmented_comparison.csv\n"
+        "    licensing_iv_results_csv: childcare_backend_licensing_iv_results.csv\n"
+        "    licensing_iv_usability_summary_csv: childcare_backend_licensing_iv_usability_summary.csv\n"
+        "    licensing_first_stage_diagnostics_csv: childcare_backend_licensing_first_stage_diagnostics.csv\n"
+        "    licensing_treatment_timing_csv: childcare_backend_licensing_treatment_timing.csv\n"
+        "    licensing_leave_one_state_out_csv: childcare_backend_licensing_leave_one_state_out.csv\n"
+        "    manifest_csv: childcare_backend_release_manifest.csv\n"
+        "    source_readiness_csv: childcare_backend_release_source_readiness.csv\n"
+        "    manual_requirements_csv: childcare_backend_release_manual_requirements.csv\n"
+        "    schema_artifact_csv: childcare_backend_release_schema_artifact_summary.csv\n"
+        "    schema_columns_csv: childcare_backend_release_schema_column_summary.csv\n"
+        "    release_contract_json: childcare_backend_release_contract.json\n"
+        "    release_artifact_contracts_csv: childcare_backend_release_artifact_contracts.csv\n"
+        "    release_column_dictionary_csv: childcare_backend_release_column_dictionary.csv\n"
+        "    frontend_handoff_summary_json: childcare_backend_release_frontend_handoff_summary.json\n"
+        "    bundle_index_json: childcare_backend_release_bundle_index.json\n"
+        "    bundle_index_csv: childcare_backend_release_bundle_index.csv",
         encoding="utf-8",
     )
 
@@ -202,7 +194,6 @@ def test_pull_ccdf_cli_dispatches_ingest_with_expected_args(project_paths, monke
         observed["refresh"] = refresh
         observed["dry_run"] = dry_run
         observed["year"] = year
-        return None
 
     monkeypatch.setattr(cli, "load_project_paths", lambda _root: project_paths)
     monkeypatch.setattr(cli.ccdf, "ingest", _fake_ccdf_ingest)
@@ -340,23 +331,19 @@ def test_build_ccdf_state_year_writes_outputs_and_provenance(project_paths, monk
     config_dir = project_paths.root / "configs" / "extensions"
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / "ccdf_state_year.yaml").write_text(
-        "\n".join(
-            [
-                "name: ccdf_state_year",
-                "mode: state_year_mapping",
-                "output_namespace:",
-                "  namespace: data/interim/ccdf",
-                "  files:",
-                "    admin_state_year: ccdf_admin_state_year.parquet",
-                "    policy_features_state_year: ccdf_policy_features_state_year.parquet",
-                "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet",
-                "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet",
-                "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet",
-                "    policy_feature_audit: ccdf_policy_feature_audit.parquet",
-                "policy_controls_promotion:",
-                "  min_state_year_coverage: 0.75",
-            ]
-        ),
+        "name: ccdf_state_year\n"
+        "mode: state_year_mapping\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/ccdf\n"
+        "  files:\n"
+        "    admin_state_year: ccdf_admin_state_year.parquet\n"
+        "    policy_features_state_year: ccdf_policy_features_state_year.parquet\n"
+        "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet\n"
+        "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet\n"
+        "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet\n"
+        "    policy_feature_audit: ccdf_policy_feature_audit.parquet\n"
+        "policy_controls_promotion:\n"
+        "  min_state_year_coverage: 0.75",
         encoding="utf-8",
     )
 
@@ -428,23 +415,19 @@ def test_build_ccdf_state_year_refresh_reingests_existing_long_inputs(project_pa
     config_dir = project_paths.root / "configs" / "extensions"
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / "ccdf_state_year.yaml").write_text(
-        "\n".join(
-            [
-                "name: ccdf_state_year",
-                "mode: state_year_mapping",
-                "output_namespace:",
-                "  namespace: data/interim/ccdf",
-                "  files:",
-                "    admin_state_year: ccdf_admin_state_year.parquet",
-                "    policy_features_state_year: ccdf_policy_features_state_year.parquet",
-                "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet",
-                "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet",
-                "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet",
-                "    policy_feature_audit: ccdf_policy_feature_audit.parquet",
-                "policy_controls_promotion:",
-                "  min_state_year_coverage: 0.75",
-            ]
-        ),
+        "name: ccdf_state_year\n"
+        "mode: state_year_mapping\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/ccdf\n"
+        "  files:\n"
+        "    admin_state_year: ccdf_admin_state_year.parquet\n"
+        "    policy_features_state_year: ccdf_policy_features_state_year.parquet\n"
+        "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet\n"
+        "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet\n"
+        "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet\n"
+        "    policy_feature_audit: ccdf_policy_feature_audit.parquet\n"
+        "policy_controls_promotion:\n"
+        "  min_state_year_coverage: 0.75",
         encoding="utf-8",
     )
 
@@ -1121,27 +1104,23 @@ def test_build_childcare_segments_writes_outputs_and_provenance(project_paths):
     config_dir.mkdir(parents=True, exist_ok=True)
     config_path = config_dir / "segmented_solver.yaml"
     config_path.write_text(
-        "\n".join(
-            [
-                "name: segmented_solver",
-                "mode: segmented_baseline",
-                "segments:",
-                "  dimensions: [child_age, provider_type, channel]",
-                "  child_age: [infant, toddler, preschool]",
-                "  provider_type: [center, home]",
-                "  channel: [private]",
-                "build:",
-                "  compatibility:",
-                "    enabled: true",
-                "    tolerance: 1.0e-9",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/segmented_solver",
-                "  files:",
-                "    segment_definitions: segment_definitions.parquet",
-                "    segment_price_panel: ndcp_segment_prices.parquet",
-                "    segment_mappings: segmented_to_pooled_mapping.parquet",
-            ]
-        ),
+        "name: segmented_solver\n"
+        "mode: segmented_baseline\n"
+        "segments:\n"
+        "  dimensions: [child_age, provider_type, channel]\n"
+        "  child_age: [infant, toddler, preschool]\n"
+        "  provider_type: [center, home]\n"
+        "  channel: [private]\n"
+        "build:\n"
+        "  compatibility:\n"
+        "    enabled: true\n"
+        "    tolerance: 1.0e-9\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/segmented_solver\n"
+        "  files:\n"
+        "    segment_definitions: segment_definitions.parquet\n"
+        "    segment_price_panel: ndcp_segment_prices.parquet\n"
+        "    segment_mappings: segmented_to_pooled_mapping.parquet",
         encoding="utf-8",
     )
 
@@ -1167,70 +1146,58 @@ def test_build_childcare_utilization_writes_outputs_and_provenance(project_paths
     config_dir = project_paths.root / "configs" / "extensions"
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / "segmented_solver.yaml").write_text(
-        "\n".join(
-            [
-                "name: segmented_solver",
-                "mode: segmented_baseline",
-                "segments:",
-                "  - segment_id: infant_center_private",
-                "    child_age: infant",
-                "    provider_type: center",
-                "    channel: private",
-                "  - segment_id: preschool_home_private",
-                "    child_age: preschool",
-                "    provider_type: home",
-                "    channel: private",
-                "build:",
-                "  compatibility:",
-                "    enabled: true",
-                "    tolerance: 1.0e-9",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/segmented_solver",
-                "  files:",
-                "    segment_definitions: segment_definitions.parquet",
-                "    segment_price_panel: ndcp_segment_prices.parquet",
-                "    segment_mappings: segmented_to_pooled_mapping.parquet",
-            ]
-        ),
+        "name: segmented_solver\n"
+        "mode: segmented_baseline\n"
+        "segments:\n"
+        "  - segment_id: infant_center_private\n"
+        "    child_age: infant\n"
+        "    provider_type: center\n"
+        "    channel: private\n"
+        "  - segment_id: preschool_home_private\n"
+        "    child_age: preschool\n"
+        "    provider_type: home\n"
+        "    channel: private\n"
+        "build:\n"
+        "  compatibility:\n"
+        "    enabled: true\n"
+        "    tolerance: 1.0e-9\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/segmented_solver\n"
+        "  files:\n"
+        "    segment_definitions: segment_definitions.parquet\n"
+        "    segment_price_panel: ndcp_segment_prices.parquet\n"
+        "    segment_mappings: segmented_to_pooled_mapping.parquet",
         encoding="utf-8",
     )
     (config_dir / "utilization_stack.yaml").write_text(
-        "\n".join(
-            [
-                "name: utilization_stack",
-                "mode: observed_utilization",
-                "year_window:",
-                "  start: 2021",
-                "  end: 2023",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/utilization_stack",
-                "  files:",
-                "    public_program_slots: public_program_slots_state_year.parquet",
-                "    survey_paid_use_targets: survey_paid_use_targets.parquet",
-                "    quantity_by_segment: q0_segmented.parquet",
-                "    reconciliation_diagnostics: utilization_reconciliation_diagnostics.parquet",
-            ]
-        ),
+        "name: utilization_stack\n"
+        "mode: observed_utilization\n"
+        "year_window:\n"
+        "  start: 2021\n"
+        "  end: 2023\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/utilization_stack\n"
+        "  files:\n"
+        "    public_program_slots: public_program_slots_state_year.parquet\n"
+        "    survey_paid_use_targets: survey_paid_use_targets.parquet\n"
+        "    quantity_by_segment: q0_segmented.parquet\n"
+        "    reconciliation_diagnostics: utilization_reconciliation_diagnostics.parquet",
         encoding="utf-8",
     )
     (config_dir / "ccdf_state_year.yaml").write_text(
-        "\n".join(
-            [
-                "name: ccdf_state_year",
-                "mode: state_year_mapping",
-                "output_namespace:",
-                "  namespace: data/interim/ccdf",
-                "  files:",
-                "    admin_state_year: ccdf_admin_state_year.parquet",
-                "    policy_features_state_year: ccdf_policy_features_state_year.parquet",
-                "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet",
-                "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet",
-                "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet",
-                "    policy_feature_audit: ccdf_policy_feature_audit.parquet",
-                "policy_controls_promotion:",
-                "  min_state_year_coverage: 0.75",
-            ]
-        ),
+        "name: ccdf_state_year\n"
+        "mode: state_year_mapping\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/ccdf\n"
+        "  files:\n"
+        "    admin_state_year: ccdf_admin_state_year.parquet\n"
+        "    policy_features_state_year: ccdf_policy_features_state_year.parquet\n"
+        "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet\n"
+        "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet\n"
+        "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet\n"
+        "    policy_feature_audit: ccdf_policy_feature_audit.parquet\n"
+        "policy_controls_promotion:\n"
+        "  min_state_year_coverage: 0.75",
         encoding="utf-8",
     )
 
@@ -2434,308 +2401,276 @@ def _write_childcare_additive_extension_configs(project_paths) -> None:
     config_dir = project_paths.root / "configs" / "extensions"
     config_dir.mkdir(parents=True, exist_ok=True)
     (config_dir / "segmented_solver.yaml").write_text(
-        "\n".join(
-            [
-                "name: segmented_solver",
-                "mode: segmented_baseline",
-                "segments:",
-                "  - segment_id: infant_center_private",
-                "    child_age: infant",
-                "    provider_type: center",
-                "    channel: private",
-                "  - segment_id: preschool_home_private",
-                "    child_age: preschool",
-                "    provider_type: home",
-                "    channel: private",
-                "build:",
-                "  compatibility:",
-                "    enabled: true",
-                "    tolerance: 1.0e-9",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/segmented_solver",
-                "  files:",
-                "    segment_definitions: segment_definitions.parquet",
-                "    segment_price_panel: ndcp_segment_prices.parquet",
-                "    segment_mappings: segmented_to_pooled_mapping.parquet",
-            ]
-        ),
+        "name: segmented_solver\n"
+        "mode: segmented_baseline\n"
+        "segments:\n"
+        "  - segment_id: infant_center_private\n"
+        "    child_age: infant\n"
+        "    provider_type: center\n"
+        "    channel: private\n"
+        "  - segment_id: preschool_home_private\n"
+        "    child_age: preschool\n"
+        "    provider_type: home\n"
+        "    channel: private\n"
+        "build:\n"
+        "  compatibility:\n"
+        "    enabled: true\n"
+        "    tolerance: 1.0e-9\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/segmented_solver\n"
+        "  files:\n"
+        "    segment_definitions: segment_definitions.parquet\n"
+        "    segment_price_panel: ndcp_segment_prices.parquet\n"
+        "    segment_mappings: segmented_to_pooled_mapping.parquet",
         encoding="utf-8",
     )
     (config_dir / "utilization_stack.yaml").write_text(
-        "\n".join(
-            [
-                "name: utilization_stack",
-                "sector: childcare",
-                "mode: observed_utilization",
-                "description: Replace proxy paid-care quantity with measured utilization components and reconciliation targets.",
-                "geography:",
-                "  canonical_core: state_year",
-                "  support_level: state_year",
-                "year_window:",
-                "  start: 2021",
-                "  end: 2023",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/utilization_stack",
-                "  files:",
-                "    public_program_slots: public_program_slots_state_year.parquet",
-                "    survey_paid_use_targets: survey_paid_use_targets.parquet",
-                "    quantity_by_segment: q0_segmented.parquet",
-                "    reconciliation_diagnostics: utilization_reconciliation_diagnostics.parquet",
-            ]
-        ),
+        "name: utilization_stack\n"
+        "sector: childcare\n"
+        "mode: observed_utilization\n"
+        "description: Replace proxy paid-care quantity with measured utilization components and reconciliation targets.\n"
+        "geography:\n"
+        "  canonical_core: state_year\n"
+        "  support_level: state_year\n"
+        "year_window:\n"
+        "  start: 2021\n"
+        "  end: 2023\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/utilization_stack\n"
+        "  files:\n"
+        "    public_program_slots: public_program_slots_state_year.parquet\n"
+        "    survey_paid_use_targets: survey_paid_use_targets.parquet\n"
+        "    quantity_by_segment: q0_segmented.parquet\n"
+        "    reconciliation_diagnostics: utilization_reconciliation_diagnostics.parquet",
         encoding="utf-8",
     )
     (config_dir / "ccdf_state_year.yaml").write_text(
-        "\n".join(
-            [
-                "name: ccdf_state_year",
-                "sector: childcare",
-                "mode: state_year_mapping",
-                "description: Map normalized CCDF admin and policy long-form tables into additive state-year features.",
-                "geography:",
-                "  canonical_core: state_year",
-                "  support_level: state_year",
-                "sources:",
-                "  required:",
-                "    - name: ccdf_admin_long",
-                "      path: data/interim/ccdf/ccdf_admin_long.parquet",
-                "    - name: ccdf_policy_long",
-                "      path: data/interim/ccdf/ccdf_policy_long.parquet",
-                "output_namespace:",
-                "  namespace: data/interim/ccdf",
-                "  files:",
-                "    admin_state_year: ccdf_admin_state_year.parquet",
-                "    policy_features_state_year: ccdf_policy_features_state_year.parquet",
-                "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet",
-                "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet",
-                "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet",
-                "    policy_feature_audit: ccdf_policy_feature_audit.parquet",
-                "policy_controls_promotion:",
-                "  min_state_year_coverage: 0.75",
-            ]
-        ),
+        "name: ccdf_state_year\n"
+        "sector: childcare\n"
+        "mode: state_year_mapping\n"
+        "description: Map normalized CCDF admin and policy long-form tables into additive state-year features.\n"
+        "geography:\n"
+        "  canonical_core: state_year\n"
+        "  support_level: state_year\n"
+        "sources:\n"
+        "  required:\n"
+        "    - name: ccdf_admin_long\n"
+        "      path: data/interim/ccdf/ccdf_admin_long.parquet\n"
+        "    - name: ccdf_policy_long\n"
+        "      path: data/interim/ccdf/ccdf_policy_long.parquet\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/ccdf\n"
+        "  files:\n"
+        "    admin_state_year: ccdf_admin_state_year.parquet\n"
+        "    policy_features_state_year: ccdf_policy_features_state_year.parquet\n"
+        "    policy_controls_state_year: ccdf_policy_controls_state_year.parquet\n"
+        "    policy_controls_coverage: ccdf_policy_controls_coverage.parquet\n"
+        "    policy_promoted_controls_state_year: ccdf_policy_promoted_controls_state_year.parquet\n"
+        "    policy_feature_audit: ccdf_policy_feature_audit.parquet\n"
+        "policy_controls_promotion:\n"
+        "  min_state_year_coverage: 0.75",
         encoding="utf-8",
     )
     (config_dir / "solver_inputs.yaml").write_text(
-        "\n".join(
-            [
-                "name: solver_inputs",
-                "sector: childcare",
-                "mode: additive_solver_inputs",
-                "description: Build additive solver-ready childcare channel inputs from segmented utilization and promoted CCDF controls.",
-                "geography:",
-                "  canonical_core: state_year",
-                "  support_level: state_year",
-                "year_window:",
-                "  start: 2008",
-                "  end: 2023",
-                "  sensitivity_year: 2020",
-                "sources:",
-                "  required:",
-                "    - name: q0_segmented",
-                "      path: data/interim/childcare/utilization_stack/q0_segmented.parquet",
-                "    - name: ndcp_segment_prices",
-                "      path: data/interim/childcare/segmented_solver/ndcp_segment_prices.parquet",
-                "  optional:",
-                "    - name: utilization_reconciliation_diagnostics",
-                "      path: data/interim/childcare/utilization_stack/utilization_reconciliation_diagnostics.parquet",
-                "    - name: ccdf_policy_promoted_controls_state_year",
-                "      path: data/interim/ccdf/ccdf_policy_promoted_controls_state_year.parquet",
-                "    - name: ccdf_policy_controls_state_year",
-                "      path: data/interim/ccdf/ccdf_policy_controls_state_year.parquet",
-                "build:",
-                "  channels:",
-                "    private_unsubsidized:",
-                "      quantity_component: private_unsubsidized",
-                "      price_responsive: true",
-                "    private_subsidized:",
-                "      quantity_component: private_subsidized",
-                "      price_responsive: true",
-                "    public_admin:",
-                "      quantity_component: public_admin",
-                "      price_responsive: false",
-                "  elasticity_family: pooled_childcare_demand",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/solver_inputs",
-                "  files:",
-                "    solver_channel_quantities: solver_channel_quantities.parquet",
-                "    solver_baseline_state_year: solver_baseline_state_year.parquet",
-                "    solver_elasticity_mapping: solver_elasticity_mapping.parquet",
-                "    solver_policy_controls_state_year: solver_policy_controls_state_year.parquet",
-            ]
-        ),
+        "name: solver_inputs\n"
+        "sector: childcare\n"
+        "mode: additive_solver_inputs\n"
+        "description: Build additive solver-ready childcare channel inputs from segmented utilization and promoted CCDF controls.\n"
+        "geography:\n"
+        "  canonical_core: state_year\n"
+        "  support_level: state_year\n"
+        "year_window:\n"
+        "  start: 2008\n"
+        "  end: 2023\n"
+        "  sensitivity_year: 2020\n"
+        "sources:\n"
+        "  required:\n"
+        "    - name: q0_segmented\n"
+        "      path: data/interim/childcare/utilization_stack/q0_segmented.parquet\n"
+        "    - name: ndcp_segment_prices\n"
+        "      path: data/interim/childcare/segmented_solver/ndcp_segment_prices.parquet\n"
+        "  optional:\n"
+        "    - name: utilization_reconciliation_diagnostics\n"
+        "      path: data/interim/childcare/utilization_stack/utilization_reconciliation_diagnostics.parquet\n"
+        "    - name: ccdf_policy_promoted_controls_state_year\n"
+        "      path: data/interim/ccdf/ccdf_policy_promoted_controls_state_year.parquet\n"
+        "    - name: ccdf_policy_controls_state_year\n"
+        "      path: data/interim/ccdf/ccdf_policy_controls_state_year.parquet\n"
+        "build:\n"
+        "  channels:\n"
+        "    private_unsubsidized:\n"
+        "      quantity_component: private_unsubsidized\n"
+        "      price_responsive: true\n"
+        "    private_subsidized:\n"
+        "      quantity_component: private_subsidized\n"
+        "      price_responsive: true\n"
+        "    public_admin:\n"
+        "      quantity_component: public_admin\n"
+        "      price_responsive: false\n"
+        "  elasticity_family: pooled_childcare_demand\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/solver_inputs\n"
+        "  files:\n"
+        "    solver_channel_quantities: solver_channel_quantities.parquet\n"
+        "    solver_baseline_state_year: solver_baseline_state_year.parquet\n"
+        "    solver_elasticity_mapping: solver_elasticity_mapping.parquet\n"
+        "    solver_policy_controls_state_year: solver_policy_controls_state_year.parquet",
         encoding="utf-8",
     )
     (config_dir / "report_tables.yaml").write_text(
-        "\n".join(
-            [
-                "name: report_tables",
-                "sector: childcare",
-                "mode: additive_report_tables",
-                "description: Build additive childcare report tables from segmented utilization and promoted CCDF controls.",
-                "geography:",
-                "  canonical_core: state_year",
-                "  support_level: state_year",
-                "year_window:",
-                "  start: 2008",
-                "  end: 2023",
-                "  sensitivity_year: 2020",
-                "sources:",
-                "  required:",
-                "    - name: q0_segmented",
-                "      path: data/interim/childcare/utilization_stack/q0_segmented.parquet",
-                "    - name: utilization_reconciliation_diagnostics",
-                "      path: data/interim/childcare/utilization_stack/utilization_reconciliation_diagnostics.parquet",
-                "  optional:",
-                "    - name: ccdf_policy_promoted_controls_state_year",
-                "      path: data/interim/ccdf/ccdf_policy_promoted_controls_state_year.parquet",
-                "    - name: ccdf_policy_controls_state_year",
-                "      path: data/interim/ccdf/ccdf_policy_controls_state_year.parquet",
-                "build:",
-                "  summary_tables:",
-                "    - state_year_channel_summary",
-                "    - state_year_policy_quantity_summary",
-                "    - state_year_support_summary",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/report_tables",
-                "  files:",
-                "    state_year_channel_summary: state_year_channel_summary.parquet",
-                "    state_year_policy_quantity_summary: state_year_policy_quantity_summary.parquet",
-                "    state_year_support_summary: state_year_support_summary.parquet",
-            ]
-        ),
+        "name: report_tables\n"
+        "sector: childcare\n"
+        "mode: additive_report_tables\n"
+        "description: Build additive childcare report tables from segmented utilization and promoted CCDF controls.\n"
+        "geography:\n"
+        "  canonical_core: state_year\n"
+        "  support_level: state_year\n"
+        "year_window:\n"
+        "  start: 2008\n"
+        "  end: 2023\n"
+        "  sensitivity_year: 2020\n"
+        "sources:\n"
+        "  required:\n"
+        "    - name: q0_segmented\n"
+        "      path: data/interim/childcare/utilization_stack/q0_segmented.parquet\n"
+        "    - name: utilization_reconciliation_diagnostics\n"
+        "      path: data/interim/childcare/utilization_stack/utilization_reconciliation_diagnostics.parquet\n"
+        "  optional:\n"
+        "    - name: ccdf_policy_promoted_controls_state_year\n"
+        "      path: data/interim/ccdf/ccdf_policy_promoted_controls_state_year.parquet\n"
+        "    - name: ccdf_policy_controls_state_year\n"
+        "      path: data/interim/ccdf/ccdf_policy_controls_state_year.parquet\n"
+        "build:\n"
+        "  summary_tables:\n"
+        "    - state_year_channel_summary\n"
+        "    - state_year_policy_quantity_summary\n"
+        "    - state_year_support_summary\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/report_tables\n"
+        "  files:\n"
+        "    state_year_channel_summary: state_year_channel_summary.parquet\n"
+        "    state_year_policy_quantity_summary: state_year_policy_quantity_summary.parquet\n"
+        "    state_year_support_summary: state_year_support_summary.parquet",
         encoding="utf-8",
     )
     (config_dir / "segmented_reports.yaml").write_text(
-        "\n".join(
-            [
-                "name: segmented_reports",
-                "sector: childcare",
-                "mode: segmented_reports",
-                "description: Build additive segmented childcare report outputs from segmented scenarios and support diagnostics.",
-                "geography:",
-                "  canonical_core: state_year",
-                "  support_level: state_year",
-                "year_window:",
-                "  start: 2008",
-                "  end: 2023",
-                "  sensitivity_year: 2020",
-                "sources:",
-                "  required:",
-                "    - name: segmented_channel_scenarios",
-                "      path: data/interim/childcare/segmented_scenarios/segmented_channel_scenarios.parquet",
-                "    - name: segmented_state_year_summary",
-                "      path: data/interim/childcare/segmented_scenarios/segmented_state_year_summary.parquet",
-                "    - name: segmented_state_year_diagnostics",
-                "      path: data/interim/childcare/segmented_scenarios/segmented_state_year_diagnostics.parquet",
-                "  optional:",
-                "    - name: state_year_support_summary",
-                "      path: data/interim/childcare/report_tables/state_year_support_summary.parquet",
-                "build:",
-                "  summary_surfaces:",
-                "    - segmented_channel_response_summary",
-                "    - segmented_state_fallback_summary",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/segmented_reports",
-                "  files:",
-                "    segmented_channel_response_summary: segmented_channel_response_summary.parquet",
-                "    segmented_state_fallback_summary: segmented_state_fallback_summary.parquet",
-                "    childcare_segmented_headline_summary: childcare_segmented_headline_summary.json",
-                "    childcare_segmented_report: childcare_segmented_report.md",
-            ]
-        ),
+        "name: segmented_reports\n"
+        "sector: childcare\n"
+        "mode: segmented_reports\n"
+        "description: Build additive segmented childcare report outputs from segmented scenarios and support diagnostics.\n"
+        "geography:\n"
+        "  canonical_core: state_year\n"
+        "  support_level: state_year\n"
+        "year_window:\n"
+        "  start: 2008\n"
+        "  end: 2023\n"
+        "  sensitivity_year: 2020\n"
+        "sources:\n"
+        "  required:\n"
+        "    - name: segmented_channel_scenarios\n"
+        "      path: data/interim/childcare/segmented_scenarios/segmented_channel_scenarios.parquet\n"
+        "    - name: segmented_state_year_summary\n"
+        "      path: data/interim/childcare/segmented_scenarios/segmented_state_year_summary.parquet\n"
+        "    - name: segmented_state_year_diagnostics\n"
+        "      path: data/interim/childcare/segmented_scenarios/segmented_state_year_diagnostics.parquet\n"
+        "  optional:\n"
+        "    - name: state_year_support_summary\n"
+        "      path: data/interim/childcare/report_tables/state_year_support_summary.parquet\n"
+        "build:\n"
+        "  summary_surfaces:\n"
+        "    - segmented_channel_response_summary\n"
+        "    - segmented_state_fallback_summary\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/segmented_reports\n"
+        "  files:\n"
+        "    segmented_channel_response_summary: segmented_channel_response_summary.parquet\n"
+        "    segmented_state_fallback_summary: segmented_state_fallback_summary.parquet\n"
+        "    childcare_segmented_headline_summary: childcare_segmented_headline_summary.json\n"
+        "    childcare_segmented_report: childcare_segmented_report.md",
         encoding="utf-8",
     )
     (config_dir / "segmented_publication.yaml").write_text(
-        "\n".join(
-            [
-                "name: segmented_publication",
-                "sector: childcare",
-                "mode: segmented_publication",
-                "description: Publish additive segmented childcare report outputs into outputs/reports and outputs/tables.",
-                "geography:",
-                "  canonical_core: state_year",
-                "  support_level: state_year",
-                "year_window:",
-                "  start: 2008",
-                "  end: 2023",
-                "  sensitivity_year: 2020",
-                "sources:",
-                "  required:",
-                "    - name: segmented_channel_response_summary",
-                "      path: data/interim/childcare/segmented_reports/segmented_channel_response_summary.parquet",
-                "    - name: segmented_state_fallback_summary",
-                "      path: data/interim/childcare/segmented_reports/segmented_state_fallback_summary.parquet",
-                "    - name: childcare_segmented_headline_summary",
-                "      path: data/interim/childcare/segmented_reports/childcare_segmented_headline_summary.json",
-                "outputs:",
-                "  reports_namespace: outputs/reports",
-                "  tables_namespace: outputs/tables",
-                "  files:",
-                "    headline_summary_json: childcare_segmented_headline_summary.json",
-                "    support_quality_summary_json: childcare_segmented_support_quality_summary.json",
-                "    support_priority_summary_json: childcare_segmented_support_priority_summary.json",
-                "    support_issue_breakdown_json: childcare_segmented_support_issue_breakdown.json",
-                "    parser_focus_summary_json: childcare_segmented_parser_focus_summary.json",
-                "    parser_action_plan_summary_json: childcare_segmented_parser_action_plan_summary.json",
-                "    headline_readout_markdown: childcare_segmented_headline_readout.md",
-                "    full_report_markdown: childcare_segmented_report.md",
-                "    channel_response_csv: childcare_segmented_channel_response_summary.csv",
-                "    fallback_csv: childcare_segmented_state_fallback_summary.csv",
-                "    support_quality_csv: childcare_segmented_support_quality_summary.csv",
-                "    support_priority_states_csv: childcare_segmented_support_priority_states.csv",
-                "    support_issue_breakdown_csv: childcare_segmented_support_issue_breakdown.csv",
-                "    parser_focus_areas_csv: childcare_segmented_parser_focus_areas.csv",
-                "    admin_sheet_targets_csv: childcare_segmented_admin_sheet_targets.csv",
-                "    parser_action_plan_csv: childcare_segmented_parser_action_plan.csv",
-            ]
-        ),
+        "name: segmented_publication\n"
+        "sector: childcare\n"
+        "mode: segmented_publication\n"
+        "description: Publish additive segmented childcare report outputs into outputs/reports and outputs/tables.\n"
+        "geography:\n"
+        "  canonical_core: state_year\n"
+        "  support_level: state_year\n"
+        "year_window:\n"
+        "  start: 2008\n"
+        "  end: 2023\n"
+        "  sensitivity_year: 2020\n"
+        "sources:\n"
+        "  required:\n"
+        "    - name: segmented_channel_response_summary\n"
+        "      path: data/interim/childcare/segmented_reports/segmented_channel_response_summary.parquet\n"
+        "    - name: segmented_state_fallback_summary\n"
+        "      path: data/interim/childcare/segmented_reports/segmented_state_fallback_summary.parquet\n"
+        "    - name: childcare_segmented_headline_summary\n"
+        "      path: data/interim/childcare/segmented_reports/childcare_segmented_headline_summary.json\n"
+        "outputs:\n"
+        "  reports_namespace: outputs/reports\n"
+        "  tables_namespace: outputs/tables\n"
+        "  files:\n"
+        "    headline_summary_json: childcare_segmented_headline_summary.json\n"
+        "    support_quality_summary_json: childcare_segmented_support_quality_summary.json\n"
+        "    support_priority_summary_json: childcare_segmented_support_priority_summary.json\n"
+        "    support_issue_breakdown_json: childcare_segmented_support_issue_breakdown.json\n"
+        "    parser_focus_summary_json: childcare_segmented_parser_focus_summary.json\n"
+        "    parser_action_plan_summary_json: childcare_segmented_parser_action_plan_summary.json\n"
+        "    headline_readout_markdown: childcare_segmented_headline_readout.md\n"
+        "    full_report_markdown: childcare_segmented_report.md\n"
+        "    channel_response_csv: childcare_segmented_channel_response_summary.csv\n"
+        "    fallback_csv: childcare_segmented_state_fallback_summary.csv\n"
+        "    support_quality_csv: childcare_segmented_support_quality_summary.csv\n"
+        "    support_priority_states_csv: childcare_segmented_support_priority_states.csv\n"
+        "    support_issue_breakdown_csv: childcare_segmented_support_issue_breakdown.csv\n"
+        "    parser_focus_areas_csv: childcare_segmented_parser_focus_areas.csv\n"
+        "    admin_sheet_targets_csv: childcare_segmented_admin_sheet_targets.csv\n"
+        "    parser_action_plan_csv: childcare_segmented_parser_action_plan.csv",
         encoding="utf-8",
     )
     (config_dir / "segmented_scenarios.yaml").write_text(
-        "\n".join(
-            [
-                "name: segmented_scenarios",
-                "sector: childcare",
-                "mode: segmented_scenarios",
-                "description: Build additive segmented childcare scenario outputs from solver-ready channel inputs and selected demand fits.",
-                "geography:",
-                "  canonical_core: state_year",
-                "  support_level: state_year",
-                "year_window:",
-                "  start: 2008",
-                "  end: 2023",
-                "  sensitivity_year: 2020",
-                "sources:",
-                "  required:",
-                "    - name: childcare_state_year_panel",
-                "      path: data/processed/childcare_state_year_panel.parquet",
-                "    - name: childcare_county_year_price_panel",
-                "      path: data/processed/childcare_county_year_price_panel.parquet",
-                "    - name: childcare_demand_sample_comparison",
-                "      path: outputs/reports/childcare_demand_sample_comparison.json",
-                "  optional:",
-                "    - name: solver_baseline_state_year",
-                "      path: data/interim/childcare/solver_inputs/solver_baseline_state_year.parquet",
-                "    - name: solver_elasticity_mapping",
-                "      path: data/interim/childcare/solver_inputs/solver_elasticity_mapping.parquet",
-                "    - name: solver_policy_controls_state_year",
-                "      path: data/interim/childcare/solver_inputs/solver_policy_controls_state_year.parquet",
-                "build:",
-                "  selection:",
-                "    sample_choice: headline_sample",
-                "    demand_comparison: childcare_demand_sample_comparison.json",
-                "  scenario_grid:",
-                "    alphas: project_alpha_grid",
-                "output_namespace:",
-                "  namespace: data/interim/childcare/segmented_scenarios",
-                "  files:",
-                "    segmented_channel_inputs: segmented_channel_inputs.parquet",
-                "    segmented_channel_scenarios: segmented_channel_scenarios.parquet",
-                "    segmented_state_year_summary: segmented_state_year_summary.parquet",
-                "    segmented_state_year_diagnostics: segmented_state_year_diagnostics.parquet",
-            ]
-        ),
+        "name: segmented_scenarios\n"
+        "sector: childcare\n"
+        "mode: segmented_scenarios\n"
+        "description: Build additive segmented childcare scenario outputs from solver-ready channel inputs and selected demand fits.\n"
+        "geography:\n"
+        "  canonical_core: state_year\n"
+        "  support_level: state_year\n"
+        "year_window:\n"
+        "  start: 2008\n"
+        "  end: 2023\n"
+        "  sensitivity_year: 2020\n"
+        "sources:\n"
+        "  required:\n"
+        "    - name: childcare_state_year_panel\n"
+        "      path: data/processed/childcare_state_year_panel.parquet\n"
+        "    - name: childcare_county_year_price_panel\n"
+        "      path: data/processed/childcare_county_year_price_panel.parquet\n"
+        "    - name: childcare_demand_sample_comparison\n"
+        "      path: outputs/reports/childcare_demand_sample_comparison.json\n"
+        "  optional:\n"
+        "    - name: solver_baseline_state_year\n"
+        "      path: data/interim/childcare/solver_inputs/solver_baseline_state_year.parquet\n"
+        "    - name: solver_elasticity_mapping\n"
+        "      path: data/interim/childcare/solver_inputs/solver_elasticity_mapping.parquet\n"
+        "    - name: solver_policy_controls_state_year\n"
+        "      path: data/interim/childcare/solver_inputs/solver_policy_controls_state_year.parquet\n"
+        "build:\n"
+        "  selection:\n"
+        "    sample_choice: headline_sample\n"
+        "    demand_comparison: childcare_demand_sample_comparison.json\n"
+        "  scenario_grid:\n"
+        "    alphas: project_alpha_grid\n"
+        "output_namespace:\n"
+        "  namespace: data/interim/childcare/segmented_scenarios\n"
+        "  files:\n"
+        "    segmented_channel_inputs: segmented_channel_inputs.parquet\n"
+        "    segmented_channel_scenarios: segmented_channel_scenarios.parquet\n"
+        "    segmented_state_year_summary: segmented_state_year_summary.parquet\n"
+        "    segmented_state_year_diagnostics: segmented_state_year_diagnostics.parquet",
         encoding="utf-8",
     )
 
@@ -3167,28 +3102,28 @@ def test_simulate_childcare_writes_price_decomposition_sensitivity(project_paths
 
     # Low staffing (more workers per child) should yield higher direct-care prices
     # than high staffing (fewer workers per child), holding fringe constant.
-    low_staff_base_fringe = [
+    low_staff_base_fringe = next(
         c for c in sensitivity["cases"]
         if c["staffing_case"] == "low" and c["fringe_case"] == "base"
-    ][0]
-    high_staff_base_fringe = [
+    )
+    high_staff_base_fringe = next(
         c for c in sensitivity["cases"]
         if c["staffing_case"] == "high" and c["fringe_case"] == "base"
-    ][0]
+    )
     assert (
         low_staff_base_fringe["baseline_direct_care_price_p50"]
         >= high_staff_base_fringe["baseline_direct_care_price_p50"]
     )
 
     # Higher fringe should yield higher direct-care prices, holding staffing constant.
-    base_staff_low_fringe = [
+    base_staff_low_fringe = next(
         c for c in sensitivity["cases"]
         if c["staffing_case"] == "base" and c["fringe_case"] == "low"
-    ][0]
-    base_staff_high_fringe = [
+    )
+    base_staff_high_fringe = next(
         c for c in sensitivity["cases"]
         if c["staffing_case"] == "base" and c["fringe_case"] == "high"
-    ][0]
+    )
     assert (
         base_staff_high_fringe["baseline_direct_care_price_p50"]
         >= base_staff_low_fringe["baseline_direct_care_price_p50"]

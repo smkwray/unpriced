@@ -257,7 +257,7 @@ def build_segmented_headline_summary(
     for channel in CHANNEL_ORDER:
         subset = alpha_slice.loc[alpha_slice["solver_channel"].astype(str).eq(channel)].copy()
         channel_price_response[channel] = {
-            "state_year_count": int(len(subset)),
+            "state_year_count": len(subset),
             "mean_p_baseline": float(pd.to_numeric(subset["p_baseline"], errors="coerce").mean()) if not subset.empty else 0.0,
             "mean_p_alpha": float(pd.to_numeric(subset["p_alpha"], errors="coerce").mean()) if not subset.empty else 0.0,
             "mean_p_shadow_marginal": float(pd.to_numeric(subset["p_shadow_marginal"], errors="coerce").mean()) if not subset.empty else 0.0,
@@ -388,7 +388,7 @@ def build_segmented_report_markdown(
             )
 
     if not channel_response_summary.empty:
-        lines.append(f"channel_response_rows: {int(len(channel_response_summary))}")
+        lines.append(f"channel_response_rows: {len(channel_response_summary)}")
     else:
         lines.append("channel_response_rows: 0")
     return "\n".join(lines)

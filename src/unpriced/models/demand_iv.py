@@ -249,7 +249,7 @@ def _run_2sls(
     instrument_source_shares, instrument_imputation_share = _instrument_audit_stats(dataset, instrument)
 
     summary = {
-        "n_obs": int(len(dataset)),
+        "n_obs": len(dataset),
         "first_stage_r2": first_stage_r2,
         "first_stage_partial_r2": first_stage_partial_r2,
         "first_stage_f": first_stage_f,
@@ -429,7 +429,7 @@ def estimate_childcare_demand_summary(
         summary["exog_features"] = exog_features
         return summary, dataset
 
-    summary, predicted_price, fitted_hours = _run_2sls(dataset, instrument, exog_features=exog_features)
+    summary, predicted_price, _fitted_hours = _run_2sls(dataset, instrument, exog_features=exog_features)
     dataset["predicted_state_price"] = predicted_price
     summary["instrument"] = instrument
     summary["mode"] = normalized

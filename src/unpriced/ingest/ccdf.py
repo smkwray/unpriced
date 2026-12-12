@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -10,11 +11,9 @@ from unpriced.config import ProjectPaths
 from unpriced.errors import SourceAccessError
 from unpriced.ingest.common import IngestResult, SourceSpec, require_manual_source_path
 from unpriced.registry import append_registry, build_record
-from unpriced.sample_data import (
-    ccdf as sample_ccdf,
-    ccdf_admin_long as sample_ccdf_admin_long,
-    ccdf_policy_long as sample_ccdf_policy_long,
-)
+from unpriced.sample_data import ccdf as sample_ccdf
+from unpriced.sample_data import ccdf_admin_long as sample_ccdf_admin_long
+from unpriced.sample_data import ccdf_policy_long as sample_ccdf_policy_long
 from unpriced.storage import read_parquet, write_parquet
 
 SPEC = SourceSpec(
@@ -115,8 +114,8 @@ def _sample_parse_inventory(admin_long: pd.DataFrame, policy_long: pd.DataFrame)
     )
     inventory["row_count"] = inventory["source_component"].map(
         {
-            "admin": int(len(admin_long)),
-            "policies": int(len(policy_long)),
+            "admin": len(admin_long),
+            "policies": len(policy_long),
         }
     )
     inventory["parsed_row_count"] = inventory["row_count"]
@@ -676,7 +675,7 @@ def _preferred_admin_data_table_paths(raw_root: Path) -> set[Path]:
     for path in candidates:
         by_year.setdefault(_extract_table_year(path.name), []).append(path)
     for paths in by_year.values():
-        preferred.add(sorted(paths, key=_admin_workbook_priority)[0])
+        preferred.add(min(paths, key=_admin_workbook_priority))
     return preferred
 
 
@@ -716,7 +715,7 @@ def _parse_special_admin_workbook(
                     "file_format": file_format,
                     "parse_status": "sheet_not_modeled",
                     "output_table": "ccdf_admin_long",
-                    "row_count": int(len(_clean_tabular_frame(frame))),
+                    "row_count": len(_clean_tabular_frame(frame)),
                     "parsed_row_count": 0,
                     "table_year": _extract_table_year(path.name, source_sheet),
                     "parse_detail": "real workbook present but sheet-specific parser not yet implemented",
@@ -741,8 +740,8 @@ def _parse_special_admin_workbook(
                 "file_format": file_format,
                 "parse_status": "parsed" if not long_records.empty else "empty_tabular",
                 "output_table": "ccdf_admin_long",
-                "row_count": int(len(structured_rows)),
-                "parsed_row_count": int(len(long_records)),
+                "row_count": len(structured_rows),
+                "parsed_row_count": len(long_records),
                 "table_year": _extract_table_year(path.name, source_sheet),
                 "parse_detail": "",
             }
@@ -908,6 +907,7 @@ def _build_parse_inventory_rows(raw_root: Path) -> tuple[pd.DataFrame, pd.DataFr
         try:
             file_format, sheets = _read_tabular_frames(path)
         except Exception as exc:
+            logging.getLogger(__name__).debug("Cannot read %s", path, exc_info=True)
             parse_status = "unsupported_format" if isinstance(exc, ValueError) else "read_error"
             inventory_rows.append(
                 {
@@ -940,8 +940,8 @@ def _build_parse_inventory_rows(raw_root: Path) -> tuple[pd.DataFrame, pd.DataFr
                     "source_sheet": str(source_sheet or DEFAULT_SHEET_NAME),
                     "parse_status": "parsed" if not records.empty else "empty_tabular",
                     "output_table": "ccdf_admin_long" if source_component == "admin" else "ccdf_policy_long",
-                    "row_count": int(len(_clean_tabular_frame(frame))),
-                    "parsed_row_count": int(len(records)),
+                    "row_count": len(_clean_tabular_frame(frame)),
+                    "parsed_row_count": len(records),
                     "table_year": _extract_table_year(path.name, source_sheet),
                     "parse_detail": "",
                 }

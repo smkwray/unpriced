@@ -438,8 +438,7 @@ def _policy_effective_years(row: dict[str, Any]) -> list[int]:
         return [start_year]
     if end_year >= 2100 and workbook_year is not None:
         end_year = workbook_year
-    if end_year < start_year:
-        end_year = start_year
+    end_year = max(end_year, start_year)
     if end_year - start_year > 30:
         return [start_year]
     return list(range(start_year, end_year + 1))
@@ -454,9 +453,7 @@ def _policy_row_is_general_scope(row: dict[str, Any]) -> bool:
         return False
     if provider_type not in {None, 98, 99}:
         return False
-    if provider_subtype not in {None, 0}:
-        return False
-    return True
+    return provider_subtype in {None, 0}
 
 
 def _normalize_yes_no_text(value: object) -> str | None:
@@ -1469,7 +1466,7 @@ def _build_policy_feature_rows(policy_long: pd.DataFrame) -> pd.DataFrame:
             normalized_key = _normalize_label(key)
             if normalized_key in {"raw_relpath", "source_sheet", "row_number", "table_year", "state_fips", "state", "state_name", "state_code", "state_abbreviation", "st", "year", "fiscal_year", "ffy", "report_year"}:
                 continue
-            if normalized_key.endswith("__numeric") or normalized_key.endswith("_numeric"):
+            if normalized_key.endswith("_numeric"):
                 continue
             rows.append(
                 {
@@ -1656,7 +1653,7 @@ def _policy_controls_coverage_from_feature_rows(feature_rows: pd.DataFrame) -> p
         return pd.DataFrame(columns=columns)
 
     state_years = feature_rows[["state_fips", "year"]].drop_duplicates().reset_index(drop=True)
-    total_state_year_rows = int(len(state_years))
+    total_state_year_rows = len(state_years)
     controls = _policy_controls_state_year_from_feature_rows(feature_rows)
     rows: list[dict[str, Any]] = []
     for control_name, spec in POLICY_CONTROL_SPECS.items():
@@ -1664,7 +1661,7 @@ def _policy_controls_coverage_from_feature_rows(feature_rows: pd.DataFrame) -> p
             observed = controls.loc[controls[control_name].notna(), ["state_fips", "year"]].drop_duplicates()
         else:
             observed = state_years.iloc[0:0].copy()
-        observed_state_year_rows = int(len(observed))
+        observed_state_year_rows = len(observed)
         if total_state_year_rows == 0:
             coverage_rate = float("nan")
             support_status = "no_policy_state_years"

@@ -8,7 +8,6 @@ import pandas as pd
 from unpriced.models.common import design_matrix, r2_score, weighted_least_squares
 from unpriced.storage import write_json
 
-
 STATUS_BASELINE = "observed"
 STATUS_LEVELS = [
     ("national_avg_not_reported", "not_reported"),
@@ -118,7 +117,7 @@ def fit_home_switching(frame: pd.DataFrame, output_json: Path) -> dict[str, floa
     predicted = np.clip(x @ beta, 0.0, 1.0)
     status_counts = dataset["noaa_match_status"].value_counts().to_dict()
     summary = {
-        "n_obs": int(len(dataset)),
+        "n_obs": len(dataset),
         "price_effect": float(beta[1]),
         "storm_exposure_effect": float(beta[4]),
         "precip_event_days_effect": float(beta[5]),

@@ -561,12 +561,12 @@ def bootstrap_childcare_intervals(
                 specification_profile=demand_specification_profile,
             )
             _, demand_elasticity = resolve_solver_demand_elasticity(demand_summary)
-        except Exception as exc:
+        except (ArithmeticError, ValueError, np.linalg.LinAlgError) as exc:
             record_rejection(f"demand_fit:{type(exc).__name__}")
             continue
         try:
             supply_elasticity = calibrate_supply_elasticity(county_sample.copy())
-        except Exception as exc:
+        except (ArithmeticError, ValueError, np.linalg.LinAlgError) as exc:
             record_rejection(f"supply_fit:{type(exc).__name__}")
             continue
 
@@ -583,7 +583,7 @@ def bootstrap_childcare_intervals(
                     return_metadata=True,
                 )
                 if not isinstance(shadow_result, SolverMetadata):
-                    raise RuntimeError("missing solver metadata")
+                    raise TypeError("missing solver metadata")
                 alpha_result = solve_price(
                     row.p_baseline,
                     row.market_quantity_proxy,
@@ -594,8 +594,8 @@ def bootstrap_childcare_intervals(
                     return_metadata=True,
                 )
                 if not isinstance(alpha_result, SolverMetadata):
-                    raise RuntimeError("missing solver metadata")
-            except Exception as exc:
+                    raise TypeError("missing solver metadata")
+            except (ArithmeticError, RuntimeError, TypeError, ValueError) as exc:
                 draw_failed = True
                 record_rejection(f"solver:{type(exc).__name__}")
                 break
@@ -763,12 +763,12 @@ def bootstrap_childcare_dual_shift_headline_table(
                 specification_profile=demand_specification_profile,
             )
             _, demand_elasticity = resolve_solver_demand_elasticity(demand_summary)
-        except Exception as exc:
+        except (ArithmeticError, ValueError, np.linalg.LinAlgError) as exc:
             record_rejection(f"demand_fit:{type(exc).__name__}")
             continue
         try:
             supply_elasticity = calibrate_supply_elasticity(county_sample.copy())
-        except Exception as exc:
+        except (ArithmeticError, ValueError, np.linalg.LinAlgError) as exc:
             record_rejection(f"supply_fit:{type(exc).__name__}")
             continue
 
@@ -788,8 +788,8 @@ def bootstrap_childcare_dual_shift_headline_table(
                     return_metadata=True,
                 )
                 if not isinstance(result, SolverMetadata):
-                    raise RuntimeError("missing solver metadata")
-            except Exception as exc:
+                    raise TypeError("missing solver metadata")
+            except (ArithmeticError, RuntimeError, TypeError, ValueError) as exc:
                 draw_failed = True
                 record_rejection(f"solver:{type(exc).__name__}")
                 break
@@ -1026,7 +1026,7 @@ def summarize_childcare_scenario_diagnostics(
     )
 
     return {
-        "scenario_rows": int(len(scenarios)),
+        "scenario_rows": len(scenarios),
         "scenario_states": int(scenarios["state_fips"].nunique()),
         "scenario_year_min": int(pd.to_numeric(scenarios["year"], errors="coerce").min()),
         "scenario_year_max": int(pd.to_numeric(scenarios["year"], errors="coerce").max()),

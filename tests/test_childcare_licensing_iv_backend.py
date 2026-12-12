@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import pandas as pd
-import unpriced.childcare.licensing_iv_backend as licensing_iv_backend
 
+from unpriced.childcare import licensing_iv_backend
 from unpriced.childcare.licensing_iv_backend import (
     build_licensing_event_study_results,
     build_licensing_first_stage_diagnostics,

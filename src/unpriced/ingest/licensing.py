@@ -525,21 +525,22 @@ def ingest(
         )
 
     wrote_any = False
-    if raw_path.exists():
-        if refresh or not normalized_path.exists() or normalized_path.stat().st_mtime < raw_path.stat().st_mtime:
-            frame = pd.read_csv(raw_path)
-            missing = REQUIRED_COLUMNS - set(frame.columns)
-            if missing:
-                raise ValueError(f"Licensing shock CSV missing required columns: {', '.join(sorted(missing))}")
-            normalized = _normalize(frame)
-            write_parquet(normalized, normalized_path)
-            _append_registry_record(
-                paths,
-                source_name=SPEC.name,
-                raw_path=raw_path,
-                normalized_path=normalized_path,
-            )
-            wrote_any = True
+    if raw_path.exists() and (
+        refresh or not normalized_path.exists() or normalized_path.stat().st_mtime < raw_path.stat().st_mtime
+    ):
+        frame = pd.read_csv(raw_path)
+        missing = REQUIRED_COLUMNS - set(frame.columns)
+        if missing:
+            raise ValueError(f"Licensing shock CSV missing required columns: {', '.join(sorted(missing))}")
+        normalized = _normalize(frame)
+        write_parquet(normalized, normalized_path)
+        _append_registry_record(
+            paths,
+            source_name=SPEC.name,
+            raw_path=raw_path,
+            normalized_path=normalized_path,
+        )
+        wrote_any = True
     if raw_rules_path.exists():
         if (
             refresh

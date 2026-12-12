@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Iterable
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -471,7 +472,7 @@ def build_licensing_event_study_results(
     merged["event_time"] = pd.to_numeric(merged["year"], errors="coerce") - pd.to_numeric(
         merged["treatment_start_year"], errors="coerce"
     )
-    event_grid = sorted(set(int(k) for k in event_window))
+    event_grid = sorted({int(k) for k in event_window})
     rows: list[dict[str, Any]] = []
     for outcome in (
         "log_annual_price",
@@ -518,10 +519,10 @@ def build_licensing_event_study_results(
                     "control_mean": control_mean,
                     "treated_reference_mean": treated_ref_mean,
                     "control_reference_mean": control_ref_mean,
-                    "n_treated_state_year": int(len(treated_event)),
-                    "n_control_state_year": int(len(control_event)),
+                    "n_treated_state_year": len(treated_event),
+                    "n_control_state_year": len(control_event),
                     "n_treated_states": int(treated_event["state_fips"].nunique()),
-                    "included_year_count": int(len(years)),
+                    "included_year_count": len(years),
                     "reference_period": int(reference_period),
                     "status": status,
                 }
@@ -718,7 +719,7 @@ def build_licensing_leave_one_state_out(
             "delta_employer_vs_baseline": 0.0,
         }
     ]
-    for omitted_state in sorted(set(str(value).zfill(2) for value in treated_states)):
+    for omitted_state in sorted({str(value).zfill(2) for value in treated_states}):
         county_restricted = _normalize_state_year(county_panel)
         county_restricted = county_restricted.loc[~county_restricted["state_fips"].eq(omitted_state)].copy()
         shock_restricted = core.shock_panel.loc[~core.shock_panel["state_fips"].eq(omitted_state)].copy()
@@ -772,11 +773,11 @@ def _build_backend_summary(
         else 0
     )
     summary: dict[str, object] = {
-        "event_study_row_count": int(len(event_study_results)),
-        "iv_result_row_count": int(len(iv_results)),
-        "first_stage_row_count": int(len(first_stage_diagnostics)),
-        "treatment_timing_row_count": int(len(treatment_timing)),
-        "leave_one_state_out_row_count": int(len(leave_one_state_out)),
+        "event_study_row_count": len(event_study_results),
+        "iv_result_row_count": len(iv_results),
+        "first_stage_row_count": len(first_stage_diagnostics),
+        "treatment_timing_row_count": len(treatment_timing),
+        "leave_one_state_out_row_count": len(leave_one_state_out),
         "treated_state_count": treated_states,
         "iv_statuses": iv_statuses,
         "event_study_statuses": event_statuses,

@@ -3,7 +3,8 @@ from __future__ import annotations
 from unpriced.features.childcare_panel import build_childcare_panels
 from unpriced.ingest.acs import ingest as ingest_acs
 from unpriced.ingest.atus import ingest as ingest_atus
-from unpriced.ingest.cbp import _normalize_cbp_rows, ingest as ingest_cbp
+from unpriced.ingest.cbp import _normalize_cbp_rows
+from unpriced.ingest.cbp import ingest as ingest_cbp
 from unpriced.ingest.head_start import ingest as ingest_head_start
 from unpriced.ingest.nces_ccd import ingest as ingest_nces_ccd
 from unpriced.ingest.ndcp import ingest as ingest_ndcp

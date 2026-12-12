@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
+import duckdb
 import numpy as np
 import pandas as pd
 
-from unpriced.assumptions import childcare_model_assumptions, solver_assumptions, write_assumption_audit
+from unpriced.assumptions import (
+    childcare_model_assumptions,
+    solver_assumptions,
+    write_assumption_audit,
+)
 from unpriced.config import (
     ensure_project_dirs,
     load_extension_config,
@@ -40,14 +45,14 @@ from unpriced.ingest import (
     qcew,
     sipp,
 )
-from unpriced.ingest.provenance import read_provenance_sidecar, write_provenance_sidecar
 from unpriced.ingest.acs import ACS_FIRST_AVAILABLE_YEAR
+from unpriced.ingest.provenance import read_provenance_sidecar, write_provenance_sidecar
 from unpriced.ingest.qcew import QCEW_FIRST_AVAILABLE_YEAR
 from unpriced.logging import get_logger
 from unpriced.models.demand_iv import (
-    CANONICAL_SAMPLE_MODES,
     CANONICAL_COMPARISON_SPECIFICATION_PROFILE,
     CANONICAL_OBSERVED_SPECIFICATION_PROFILE,
+    CANONICAL_SAMPLE_MODES,
     DEFAULT_SPECIFICATION_PROFILE,
     build_childcare_demand_sample_comparison,
     build_childcare_imputation_sweep,
@@ -61,8 +66,8 @@ from unpriced.models.replacement_cost import apply_replacement_cost
 from unpriced.models.scenario_solver import (
     MARGINAL_ALPHA,
     SolverMetadata,
-    bootstrap_childcare_intervals,
     bootstrap_childcare_dual_shift_headline_table,
+    bootstrap_childcare_intervals,
     dual_shift_zero_price_frontier,
     prepare_childcare_scenario_inputs,
     resolve_solver_demand_elasticity,
@@ -156,7 +161,7 @@ def _state_panel_has_sample_ladder(state: pd.DataFrame) -> bool:
 def _artifact_mode(path: Path) -> str | None:
     try:
         metadata = read_provenance_sidecar(path)
-    except Exception:
+    except (OSError, ValueError):
         return None
     params = metadata.get("parameters", {})
     if not isinstance(params, dict):
@@ -173,7 +178,7 @@ def _registry_artifact_mode(paths, path: Path) -> str | None:
         return None
     try:
         registry = read_parquet(Path(registry_path))
-    except Exception:
+    except duckdb.Error:
         return None
     if registry.empty or "normalized_path" not in registry.columns or "sample_mode" not in registry.columns:
         return None
@@ -185,7 +190,7 @@ def _registry_artifact_mode(paths, path: Path) -> str | None:
             return False
         try:
             return str(Path(value).resolve()) == target
-        except Exception:
+        except (OSError, RuntimeError, ValueError):
             return False
 
     matches = registry.loc[registry["normalized_path"].map(_matches_target)].copy()
@@ -250,7 +255,7 @@ def _parquet_has_columns(path: Path, required_columns: set[str]) -> bool:
         return False
     try:
         columns = set(read_parquet(path).columns)
-    except Exception:
+    except duckdb.Error:
         return False
     return required_columns.issubset(columns)
 
@@ -450,7 +455,7 @@ def _load_pooled_backend_summary(paths, sample: bool, refresh: bool = False) -> 
     return {
         "selected_headline_sample": "state_panel_fallback",
         "mode": "sample" if sample else "real",
-        "n_obs": int(len(state)),
+        "n_obs": len(state),
         "n_states": int(state["state_fips"].astype(str).nunique()) if "state_fips" in state.columns else 0,
         "year_min": int(years.min()) if not years.empty else None,
         "year_max": int(years.max()) if not years.empty else None,
@@ -1614,9 +1619,9 @@ def _build_childcare_segmented_parser_action_plan(
         priority_counts = {str(key): int(value) for key, value in counts.items()}
 
     summary = {
-        "row_count": int(len(plan)),
+        "row_count": len(plan),
         "focus_area_count": int(focus["focus_area"].nunique()) if "focus_area" in focus.columns else 0,
-        "target_row_count": int(len(target)),
+        "target_row_count": len(target),
         "target_file_count": int(target["filename"].astype(str).nunique()) if "filename" in target.columns else 0,
         "parsed_target_count": int(target["parse_status"].astype(str).str.lower().eq("parsed").sum())
         if "parse_status" in target.columns
@@ -2219,9 +2224,9 @@ def build_childcare_release_backend(
     )
 
     from unpriced.childcare.release_backend import (
+        build_childcare_frontend_handoff_summary,
         build_childcare_release_backend_outputs,
         build_childcare_release_bundle_index,
-        build_childcare_frontend_handoff_summary,
         build_childcare_release_contract,
         build_childcare_release_manifest,
         build_childcare_release_manual_requirements,
@@ -3080,7 +3085,7 @@ def _price_decomposition_summary(frame: pd.DataFrame) -> dict[str, object]:
     baseline["p_baseline_non_direct_care"] = pd.to_numeric(frame.get("p_baseline_non_direct_care"), errors="coerce")
     baseline["wage_baseline_implied"] = pd.to_numeric(frame.get("wage_baseline_implied"), errors="coerce")
     summary: dict[str, object] = {
-        "rows": int(len(frame)),
+        "rows": len(frame),
         "states": int(frame["state_fips"].nunique()) if "state_fips" in frame.columns else 0,
         "years": sorted(pd.to_numeric(frame["year"], errors="coerce").dropna().astype(int).unique().tolist())
         if "year" in frame.columns
@@ -3159,7 +3164,7 @@ def _recompute_decomposition_under_assumptions(
     )
 
     result: dict[str, object] = {
-        "rows": int(len(df)),
+        "rows": len(df),
         "staffing_scale": staffing_scale,
         "fringe_multiplier": fringe_multiplier,
         "effective_children_per_worker_p50": float(new_children.median()),
@@ -3334,7 +3339,7 @@ def _run_piecewise_supply_demo(
     diagnostics = {
         "demo_sample_name": sample_name,
         "labor_support_threshold": labor_support_threshold,
-        "demo_rows": int(len(prepared)),
+        "demo_rows": len(prepared),
         "demo_states": int(prepared["state_fips"].nunique()),
         "demo_years": sorted(pd.to_numeric(prepared["year"], errors="coerce").dropna().astype(int).unique().tolist()),
         "piecewise_method": piecewise_summary["piecewise_method"],
@@ -3533,7 +3538,7 @@ def simulate_childcare_dual_shift(paths, sample: bool = True) -> None:
             return_metadata=True,
         )
         if not isinstance(short_run_shadow, SolverMetadata):
-            raise RuntimeError("missing short-run solver metadata")
+            raise TypeError("missing short-run solver metadata")
         short_run_results = solve_alpha_grid(
             baseline_price=baseline,
             market_quantity=market_q,
@@ -3590,7 +3595,7 @@ def simulate_childcare_dual_shift(paths, sample: bool = True) -> None:
                     return_metadata=True,
                 )
                 if not isinstance(shadow_result, SolverMetadata):
-                    raise RuntimeError("missing dual-shift solver metadata")
+                    raise TypeError("missing dual-shift solver metadata")
                 dual_shift_results = solve_alpha_grid_dual_shift(
                     baseline_price=baseline,
                     market_quantity=market_q,
@@ -3686,9 +3691,9 @@ def simulate_childcare_dual_shift(paths, sample: bool = True) -> None:
         "headline_alpha": headline_alpha,
         "kappa_q_grid": kappa_q_grid,
         "kappa_c_grid": kappa_c_grid,
-        "scenario_rows": int(len(scenarios)),
-        "medium_run_rows": int(len(scenarios.loc[scenarios["solver_family"].eq("medium_run_dual_shift")])),
-        "short_run_rows": int(len(scenarios.loc[scenarios["solver_family"].eq("short_run_fixed_supply")])),
+        "scenario_rows": len(scenarios),
+        "medium_run_rows": len(scenarios.loc[scenarios["solver_family"].eq("medium_run_dual_shift")]),
+        "short_run_rows": len(scenarios.loc[scenarios["solver_family"].eq("short_run_fixed_supply")]),
         "median_baseline_price_p50": float(pd.to_numeric(medium_headline["p_baseline"], errors="coerce").median()),
         "short_run_fixed_supply_headline_alpha_price_p50": float(
             pd.to_numeric(short_run_headline["p_alpha"], errors="coerce").median()

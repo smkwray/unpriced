@@ -98,7 +98,7 @@ def _summarize_subgroup(frame: pd.DataFrame, subgroup: str) -> pd.DataFrame:
             {
                 "year": int(year),
                 "subgroup": subgroup,
-                "records": int(len(group)),
+                "records": len(group),
                 "weight_sum": float(weights.sum()),
                 "any_paid_childcare_rate": _weighted_mean(_yes_indicator(group["EPAY"]), weights),
                 "avg_weekly_paid_childcare_all": _weighted_mean(weekly_spend, weights),

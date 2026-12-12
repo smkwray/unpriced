@@ -158,7 +158,7 @@ def _has_required_schema(normalized_path: Path) -> bool:
         rows = con.execute(
             f"DESCRIBE SELECT * FROM read_parquet('{_quoted(normalized_path)}')"
         ).fetchall()
-    except Exception:
+    except duckdb.Error:
         return False
     finally:
         con.close()

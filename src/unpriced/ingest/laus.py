@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import json
 
+import duckdb
 import pandas as pd
 import requests
 
@@ -319,7 +320,7 @@ def existing_years(paths: ProjectPaths) -> set[int]:
     try:
         frame = read_parquet(normalized_path)
         return set(frame["year"].dropna().astype(int).tolist())
-    except Exception:
+    except (duckdb.Error, KeyError, TypeError, ValueError, OverflowError):
         return set()
 
 

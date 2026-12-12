@@ -34,7 +34,7 @@ def _window_summary(
     return {
         "window_years": years,
         "window_label": f"{years[0]}-{years[-1]}" if years else f"{year_start}-{year_end}",
-        "observation_count": int(len(frame)),
+        "observation_count": len(frame),
         "excludes_sensitivity_years": exclude_sensitivity,
         "preferred_value_mean": float(frame[preferred_col].mean()),
         "preferred_value_median": float(frame[preferred_col].median()),

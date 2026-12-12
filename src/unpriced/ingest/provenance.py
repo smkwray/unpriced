@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import subprocess
+from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from unpriced.storage import read_json, write_json
 
@@ -37,7 +38,7 @@ def write_provenance_sidecar(
     git_commit_hash: str | None = None,
     repo_root: Path | None = None,
 ) -> Path:
-    generated = generated_at or datetime.now(timezone.utc).isoformat()
+    generated = generated_at or datetime.now(UTC).isoformat()
     payload: dict[str, Any] = {
         "dataset_path": str(dataset_path),
         "generated_at": generated,

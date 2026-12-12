@@ -22,20 +22,16 @@ def project_paths(tmp_path: Path) -> ProjectPaths:
     ensure_project_dirs(paths)
     (tmp_path / "configs").mkdir(parents=True, exist_ok=True)
     (tmp_path / "configs" / "project.yaml").write_text(
-        "\n".join(
-            [
-                "alpha_grid:",
-                "  - 0.10",
-                "  - 0.25",
-                "  - 0.50",
-                "  - 1.00",
-                "paths:",
-                "  raw: data/raw",
-                "  interim: data/interim",
-                "  processed: data/processed",
-                "  registry: data/registry/source_registry.parquet",
-            ]
-        ),
+        "alpha_grid:\n"
+        "  - 0.10\n"
+        "  - 0.25\n"
+        "  - 0.50\n"
+        "  - 1.00\n"
+        "paths:\n"
+        "  raw: data/raw\n"
+        "  interim: data/interim\n"
+        "  processed: data/processed\n"
+        "  registry: data/registry/source_registry.parquet",
         encoding="utf-8",
     )
     return paths

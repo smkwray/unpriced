@@ -1,35 +1,43 @@
 from __future__ import annotations
 
-from html import escape
 import io
 import zipfile
+from html import escape
 
 import pandas as pd
 
-from unpriced.ingest import common as ingest_common
-from unpriced.ingest.acs import ingest as ingest_acs
-from unpriced.ingest.ahs import _parse_ahs_archive, ingest as ingest_ahs
 from unpriced.ingest import atus as atus_ingest
+from unpriced.ingest import ce as ce_ingest
+from unpriced.ingest import common as ingest_common
+from unpriced.ingest import head_start as head_start_ingest
+from unpriced.ingest import nces_ccd as nces_ccd_ingest
+from unpriced.ingest import ndcp as ndcp_ingest
+from unpriced.ingest import nes as nes_ingest
+from unpriced.ingest import oews as oews_ingest
+from unpriced.ingest import sipp as sipp_ingest
+from unpriced.ingest.acs import ingest as ingest_acs
+from unpriced.ingest.ahs import _parse_ahs_archive
+from unpriced.ingest.ahs import ingest as ingest_ahs
 from unpriced.ingest.atus import (
     _parse_atus_activity_zip,
     _parse_atus_respondent_weights_zip,
-    ingest as ingest_atus,
 )
-from unpriced.ingest import ce as ce_ingest
-from unpriced.ingest.ce import _parse_ce_zip, ingest as ingest_ce
-from unpriced.ingest import head_start as head_start_ingest
-from unpriced.ingest.head_start import _normalize_head_start_frame, ingest as ingest_head_start
-from unpriced.ingest import nces_ccd as nces_ccd_ingest
-from unpriced.ingest.nces_ccd import _normalize_ccd_zip, ingest as ingest_nces_ccd
-from unpriced.ingest import nes as nes_ingest
-from unpriced.ingest.nes import _normalize_nes_rows, ingest as ingest_nes
-from unpriced.ingest import ndcp as ndcp_ingest
-from unpriced.ingest.ndcp import _parse_ndcp_workbook, ingest as ingest_ndcp
-from unpriced.ingest import oews as oews_ingest
-from unpriced.ingest.oews import _normalize_oews_zip, ingest as ingest_oews
+from unpriced.ingest.atus import ingest as ingest_atus
+from unpriced.ingest.ce import _parse_ce_zip
+from unpriced.ingest.ce import ingest as ingest_ce
+from unpriced.ingest.head_start import _normalize_head_start_frame
+from unpriced.ingest.head_start import ingest as ingest_head_start
+from unpriced.ingest.nces_ccd import _normalize_ccd_zip
+from unpriced.ingest.nces_ccd import ingest as ingest_nces_ccd
+from unpriced.ingest.ndcp import _parse_ndcp_workbook
+from unpriced.ingest.ndcp import ingest as ingest_ndcp
+from unpriced.ingest.nes import _normalize_nes_rows
+from unpriced.ingest.nes import ingest as ingest_nes
+from unpriced.ingest.oews import _normalize_oews_zip
+from unpriced.ingest.oews import ingest as ingest_oews
 from unpriced.ingest.qcew import ingest as ingest_qcew
-from unpriced.ingest import sipp as sipp_ingest
-from unpriced.ingest.sipp import _parse_sipp_zip, ingest as ingest_sipp
+from unpriced.ingest.sipp import _parse_sipp_zip
+from unpriced.ingest.sipp import ingest as ingest_sipp
 from unpriced.storage import read_parquet
 
 
@@ -151,20 +159,16 @@ def _build_ndcp_test_workbook() -> bytes:
 
 
 def _build_ahs_test_archive() -> bytes:
-    household_csv = "\n".join(
-        [
-            "CONTROL,OMB13CBSA,WEIGHT,JMARKETVAL,HINCP,FINCP,JTENURE,YRBUILT",
-            "'11000005',31080,813.89,245790,48000,48000,1,1980",
-            "'11000006',19100,500.00,180000,62000,62000,2,1992",
-        ]
+    household_csv = (
+        "CONTROL,OMB13CBSA,WEIGHT,JMARKETVAL,HINCP,FINCP,JTENURE,YRBUILT\n"
+        "'11000005',31080,813.89,245790,48000,48000,1,1980\n"
+        "'11000006',19100,500.00,180000,62000,62000,2,1992"
     )
-    project_csv = "\n".join(
-        [
-            "CONTROL,JJOBTYPE,JOBTYPE,JOBDIY,JOBCOST,JOBCOMP,JOBCOMPYR,JOBWORKYR,JOBFUNDS",
-            "'11000005',0,35,1,500,1,2,-6,1",
-            "'11000006',0,16,2,16000,1,3,-6,4",
-            "'11000006',0,26,2,4000,1,1,-6,7",
-        ]
+    project_csv = (
+        "CONTROL,JJOBTYPE,JOBTYPE,JOBDIY,JOBCOST,JOBCOMP,JOBCOMPYR,JOBWORKYR,JOBFUNDS\n"
+        "'11000005',0,35,1,500,1,2,-6,1\n"
+        "'11000006',0,16,2,16000,1,3,-6,4\n"
+        "'11000006',0,26,2,4000,1,1,-6,7"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -174,29 +178,25 @@ def _build_ahs_test_archive() -> bytes:
 
 
 def _build_atus_test_archive() -> bytes:
-    loader_do = "\n".join(
-        [
-            "#delimit ;",
-            "import delimited",
-            "tucaseid",
-            "tuactdur24",
-            "trto_ln",
-            "trtier1p",
-            "trcodep",
-            " using c:\\atusact_0324.dat, stringcols(1) ;",
-        ]
+    loader_do = (
+        "#delimit ;\n"
+        "import delimited\n"
+        "tucaseid\n"
+        "tuactdur24\n"
+        "trto_ln\n"
+        "trtier1p\n"
+        "trcodep\n"
+        " using c:\\atusact_0324.dat, stringcols(1) ;"
     )
-    activity_csv = "\n".join(
-        [
-            "TUCASEID,TUACTDUR24,TRTO_LN,TRTIER1P,TRCODEP",
-            "20200100010601,60,30,05,050101",
-            "20200100010601,45,0,01,030101",
-            "20200100010601,15,0,01,040101",
-            "20200100010601,25,0,03,030401",
-            "20190300014888,20,20,01,010101",
-            "20190300014888,10,0,01,030101",
-            "20210100014877,30,-1,05,050101",
-        ]
+    activity_csv = (
+        "TUCASEID,TUACTDUR24,TRTO_LN,TRTIER1P,TRCODEP\n"
+        "20200100010601,60,30,05,050101\n"
+        "20200100010601,45,0,01,030101\n"
+        "20200100010601,15,0,01,040101\n"
+        "20200100010601,25,0,03,030401\n"
+        "20190300014888,20,20,01,010101\n"
+        "20190300014888,10,0,01,030101\n"
+        "20210100014877,30,-1,05,050101"
     )
     info_text = "The data file atusact_0324.dat contains ATUS activity rows."
     buffer = io.BytesIO()
@@ -208,24 +208,20 @@ def _build_atus_test_archive() -> bytes:
 
 
 def _build_atus_respondent_test_archive() -> bytes:
-    loader_do = "\n".join(
-        [
-            "#delimit ;",
-            "import delimited",
-            "tucaseid",
-            "tufnwgtp",
-            "tu20fwgt",
-            "tuyear",
-            " using c:\\atusresp_0324.dat, stringcols(1) ;",
-        ]
+    loader_do = (
+        "#delimit ;\n"
+        "import delimited\n"
+        "tucaseid\n"
+        "tufnwgtp\n"
+        "tu20fwgt\n"
+        "tuyear\n"
+        " using c:\\atusresp_0324.dat, stringcols(1) ;"
     )
-    respondent_csv = "\n".join(
-        [
-            "TUCASEID,TUFNWGTP,TU20FWGT,TUYEAR",
-            "20200100010601,10.0,25.0,2020",
-            "20190300014888,8.0,9.0,2019",
-            "20210100014877,12.0,13.0,2021",
-        ]
+    respondent_csv = (
+        "TUCASEID,TUFNWGTP,TU20FWGT,TUYEAR\n"
+        "20200100010601,10.0,25.0,2020\n"
+        "20190300014888,8.0,9.0,2019\n"
+        "20210100014877,12.0,13.0,2021"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -235,14 +231,12 @@ def _build_atus_respondent_test_archive() -> bytes:
 
 
 def _build_ccd_test_archive() -> bytes:
-    school_csv = "\n".join(
-        [
-            "SCHOOL_YEAR,FIPST,SY_STATUS,G_PK_OFFERED,G_KG_OFFERED,NCESSCH",
-            "2024-2025,06,1,Yes,Yes,0001",
-            "2024-2025,06,1,No,Yes,0002",
-            "2024-2025,48,1,Yes,No,0003",
-            "2024-2025,48,2,Yes,Yes,0004",
-        ]
+    school_csv = (
+        "SCHOOL_YEAR,FIPST,SY_STATUS,G_PK_OFFERED,G_KG_OFFERED,NCESSCH\n"
+        "2024-2025,06,1,Yes,Yes,0001\n"
+        "2024-2025,06,1,No,Yes,0002\n"
+        "2024-2025,48,1,Yes,No,0003\n"
+        "2024-2025,48,2,Yes,Yes,0004"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -251,14 +245,12 @@ def _build_ccd_test_archive() -> bytes:
 
 
 def _build_sipp_test_archive() -> bytes:
-    csv_text = "\n".join(
-        [
-            "SSUID|PNUM|SPANEL|SWAVE|ERP|RANY5|WPFINWGT|EPAY|TPAYWK|EDAYCARE|EFAM|ENREL|EHEADST|ENUR",
-            "1|101|2021|3|1|1|100|1|200|1|0|1|0|1",
-            "2|101|2021|3|1|2|150|2|0|0|1|0|0|0",
-            "3|101|2023|1|1|1|200|1|300|1|1|1|1|1",
-            "4|101|2023|1|2||250|||||||",
-        ]
+    csv_text = (
+        "SSUID|PNUM|SPANEL|SWAVE|ERP|RANY5|WPFINWGT|EPAY|TPAYWK|EDAYCARE|EFAM|ENREL|EHEADST|ENUR\n"
+        "1|101|2021|3|1|1|100|1|200|1|0|1|0|1\n"
+        "2|101|2021|3|1|2|150|2|0|0|1|0|0|0\n"
+        "3|101|2023|1|1|1|200|1|300|1|1|1|1|1\n"
+        "4|101|2023|1|2||250|||||||"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -267,14 +259,12 @@ def _build_sipp_test_archive() -> bytes:
 
 
 def _build_ce_test_archive() -> bytes:
-    fmli_csv = "\n".join(
-        [
-            "NEWID,FINLWT21,PERSLT18,CHILDAGE,QINTRVYR,BBYDAYPQ,TOTEXPPQ",
-            "1,100,2,4,2023,600,10000",
-            "2,200,1,7,2023,0,8000",
-            "3,150,0,0,2023,0,7000",
-            "4,120,3,2,2023,300,9000",
-        ]
+    fmli_csv = (
+        "NEWID,FINLWT21,PERSLT18,CHILDAGE,QINTRVYR,BBYDAYPQ,TOTEXPPQ\n"
+        "1,100,2,4,2023,600,10000\n"
+        "2,200,1,7,2023,0,8000\n"
+        "3,150,0,0,2023,0,7000\n"
+        "4,120,3,2,2023,300,9000"
     )
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -491,7 +481,7 @@ def test_nes_real_ingest_writes_normalized_parquet_with_fallback(project_paths, 
                 return []
             return self._rows
 
-    def _mock_get(url, params, timeout):  # noqa: ANN001
+    def _mock_get(url, params, timeout):
         naics = params.get("NAICS2022")
         if naics == "624410":
             return _MockResponse(204, None, f"{url}?NAICS2022=624410")
@@ -649,14 +639,12 @@ def test_head_start_parser_maps_counties_and_slots():
 
 
 def test_head_start_real_ingest_writes_normalized_parquet(project_paths, monkeypatch):
-    csv_bytes = "\n".join(
-        [
-            "service_location_name,state,county,funded_slots,status",
-            "Center A,CA,Los Angeles County,120,Open",
-            "Center B,CA,Los Angeles County,80,Open",
-            "Center C,TX,Harris County,50,Closed",
-        ]
-    ).encode("utf-8")
+    csv_bytes = (
+        b"service_location_name,state,county,funded_slots,status\n"
+        b"Center A,CA,Los Angeles County,120,Open\n"
+        b"Center B,CA,Los Angeles County,80,Open\n"
+        b"Center C,TX,Harris County,50,Closed"
+    )
     monkeypatch.setattr(head_start_ingest, "_download_bytes", lambda url: csv_bytes)
     monkeypatch.setattr(
         head_start_ingest,
@@ -827,8 +815,9 @@ def test_acs_sample_under5_population_matches_male_plus_female_components(projec
 
 def test_acs_merge_existing_years_preserves_old_years(project_paths):
     """When ingesting a new year, existing years must be kept."""
-    from unpriced.ingest.acs import _merge_existing_years
     import numpy as np
+
+    from unpriced.ingest.acs import _merge_existing_years
 
     normalized_path = project_paths.interim / "acs" / "acs.parquet"
     # Write an initial year
@@ -865,8 +854,9 @@ def test_acs_merge_existing_years_preserves_old_years(project_paths):
 
 def test_acs_merge_existing_years_replaces_overlapping_year(project_paths):
     """When re-ingesting an existing year, the new data must replace the old."""
-    from unpriced.ingest.acs import _merge_existing_years
     import numpy as np
+
+    from unpriced.ingest.acs import _merge_existing_years
 
     normalized_path = project_paths.interim / "acs" / "acs.parquet"
     old = pd.DataFrame({

@@ -122,7 +122,7 @@ def _find_details_url(year: int) -> str:
         raise SourceAccessError(
             f"no Storm Events details file found for year {year} at {BULK_CSV_DIR}"
         )
-    filename = sorted(matches)[-1]
+    filename = max(matches)
     return BULK_CSV_DIR + filename
 
 

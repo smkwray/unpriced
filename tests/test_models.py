@@ -3,8 +3,8 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from unpriced.features.childcare_panel import build_childcare_panels
 from unpriced.features import home_maintenance_panel as home_panel
+from unpriced.features.childcare_panel import build_childcare_panels
 from unpriced.features.home_maintenance_panel import build_home_maintenance_panel
 from unpriced.ingest.acs import ingest as ingest_acs
 from unpriced.ingest.ahs import ingest as ingest_ahs
@@ -210,7 +210,7 @@ def test_demand_iv_baseline_includes_core_diagnostics(project_paths):
     for ingestor in (ingest_atus, ingest_ndcp, ingest_qcew, ingest_acs):
         ingestor(project_paths, sample=True)
     _, state = build_childcare_panels(project_paths)
-    summary, dataset = estimate_childcare_demand_summary(state, mode="broad_complete")
+    summary, _dataset = estimate_childcare_demand_summary(state, mode="broad_complete")
 
     assert summary["mode"] == "broad_complete"
     assert summary["n_obs"] > 0
@@ -272,7 +272,7 @@ def test_headline_sample_selection_requires_sign_and_iv_strength():
                 "eligible_observed_core_low_impute": True,
                 "is_sensitivity_year": False,
             }
-            for idx, state in enumerate(([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8))
+            for idx, state in enumerate([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8)
         ]
     )
     summary, _ = estimate_childcare_demand_summary(frame, mode="observed_core")
@@ -302,14 +302,14 @@ def test_headline_sample_selection_rejects_weak_first_stage():
                 "eligible_observed_core_low_impute": True,
                 "is_sensitivity_year": False,
             }
-            for idx, state in enumerate(([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8))
+            for idx, state in enumerate([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8)
         ]
     )
     summary, _ = estimate_childcare_demand_summary(frame, mode="observed_core")
 
     assert float(summary["first_stage_f"]) < 10.0
     assert summary["headline_eligible"] is False
-    selected, reason = select_headline_sample({"observed_core": summary, "observed_core_low_impute": summary})
+    selected, _reason = select_headline_sample({"observed_core": summary, "observed_core_low_impute": summary})
     assert selected is None
 
 
@@ -417,7 +417,7 @@ def test_build_childcare_demand_sample_comparison_selects_observed_core():
                     "eligible_observed_core": True,
                     "eligible_observed_core_low_impute": idx < 80,
                 }
-                for idx, state in enumerate(([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8))
+                for idx, state in enumerate([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8)
             ]
         )
     )
@@ -447,7 +447,7 @@ def test_build_childcare_imputation_sweep_reports_best_headline_candidate():
                 "eligible_observed_core": True,
                 "eligible_observed_core_low_impute": idx < 80,
             }
-            for idx, state in enumerate(([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8))
+            for idx, state in enumerate([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8)
         ]
     )
 
@@ -477,7 +477,7 @@ def test_build_childcare_labor_support_sweep_reports_best_headline_candidate():
                 "eligible_observed_core": True,
                 "eligible_observed_core_low_impute": idx < 80,
             }
-            for idx, state in enumerate(([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8))
+            for idx, state in enumerate([1] * 8 + [2] * 8 + [3] * 8 + [4] * 8 + [5] * 8 + [6] * 8 + [7] * 8 + [8] * 8 + [9] * 8 + [10] * 8 + [11] * 8 + [12] * 8 + [13] * 8 + [14] * 8 + [15] * 8)
         ]
     )
 
