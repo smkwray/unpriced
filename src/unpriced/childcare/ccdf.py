@@ -396,6 +396,9 @@ def _parse_effective_year(value: object) -> int | None:
     text = str(value).strip()
     if not text:
         return None
+    # The open-ended policy date exceeds the timestamp range of pandas 2.
+    if text.replace("/", "-") == "9999-12-31":
+        return 9999
     match = YEAR_PATTERN.search(text)
     if match:
         return int(match.group(1))

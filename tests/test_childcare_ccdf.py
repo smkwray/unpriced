@@ -187,7 +187,8 @@ def test_build_ccdf_policy_feature_audit_preserves_feature_rows():
     assert "copayment_required" in set(audit["feature_name"])
 
 
-def test_build_ccdf_policy_state_year_maps_effective_dated_workbook_rows():
+@pytest.mark.parametrize("open_end", ["9999/12/31", "9999-12-31"])
+def test_build_ccdf_policy_state_year_maps_effective_dated_workbook_rows(open_end):
     policy_long = _policy_long_frame(
         [
             {
@@ -197,7 +198,7 @@ def test_build_ccdf_policy_state_year_maps_effective_dated_workbook_rows():
                 "state": "6",
                 "cells": {
                     "BeginDat": "2021/10/01",
-                    "EndDat": "9999/12/31",
+                    "EndDat": open_end,
                     "FamilyGroup": 98,
                     "ProviderType": 98,
                     "ProviderSubtype": 0,
@@ -227,7 +228,7 @@ def test_build_ccdf_policy_state_year_maps_effective_dated_workbook_rows():
                 "state": "6",
                 "cells": {
                     "BeginDat": "2024/10/01",
-                    "EndDat": "9999/12/31",
+                    "EndDat": open_end,
                     "FamilyGroup": 98,
                     "ProviderType": 98,
                     "ProviderSubtype": 0,
@@ -241,7 +242,7 @@ def test_build_ccdf_policy_state_year_maps_effective_dated_workbook_rows():
                 "state": "6",
                 "cells": {
                     "BeginDat": "2024/10/01",
-                    "EndDat": "9999/12/31",
+                    "EndDat": open_end,
                     "FamilyGroup": 98,
                     "ProviderType": 98,
                     "ProviderSubtype": 0,
